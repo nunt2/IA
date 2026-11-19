@@ -3,6 +3,50 @@ import java.time.LocalTime;
 
 public class Metrorrey {
 
+    int contador = 0;
+    LocalTime hActual;
+    int eActual;
+
+    //Si lo hacemos en tabla, declaracion estaciones
+    int TALLERES = 0;
+    int SAN_BERNABE = 1;
+    int UNIDAD_MODELO = 2;
+    int AZTLAN = 3;
+    int PENITENCIARIA = 4;
+    int ALFONSO_REYES = 5;
+    int MITRAS = 6;
+    int SIMON_BOLIVAR = 7;
+    int HOSPITAL = 8;
+    int EDISON = 9;
+    int CENTRAL = 10;
+    int CUAUHTEMOC = 11;
+    int DEL_GOLFO = 12;
+    int FELIX_U_GOMEZ = 13;
+    int PARQUE_FUNDIDORA = 14;
+    int Y_GRIEGA = 15;
+    int ELOY_CAVAZOS = 16;
+    int LERDO_DE_TEJEDA = 17;
+    int EXPOSICION = 18;
+    int SENDERO = 19;
+    int ANTIAGO_TAPIA = 20;
+    int SAN_NICOLAS = 21;
+    int ANAHUAC = 22;
+    int UNIVERSIDAD = 23;
+    int NIÑOS_HEROES = 24;
+    int REGINA = 25;
+    int GRAL_ANAYA = 26;
+    int ALAMEDA = 27;
+    int FUNDADORES = 28;
+    int PADRE_MIER = 29;
+    int GRAL_I_ZARAGOZA = 30;
+    int SANTA_LUCIA = 31;
+    int COL_OBRERA = 32;
+    int METALURGICOS = 33;
+    int COL_MODERNA = 34;
+    int RUIZ_CORTINES = 35;
+    int LOS_ANGELES = 36;
+    int HOSPITAL_METROPOLITANO = 37;
+
     static class Contexto {
 
         boolean lluvia;
@@ -11,5 +55,9 @@ public class Metrorrey {
         double transbordo = 3.0;
         double hayLluvia = 1.5;
         static final double VMAX = 70.0;
+    }
+
+    public void heuristica(int estacion) {
+
     }
 }
