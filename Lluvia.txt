@@ -1,0 +1,10 @@
+que ocurre cuando llueve?
+
+Baja la velocidad maxima de 70km/h a 50km/h, teniendo en cuenta que la velocidad
+media es 30km/h, haciendo una regla de 30 nos da una velocidad media de 21.42km/h,
+teniendo en cuenta otros problemas de aceleracion y frenada
+se consideraria una velocidad 20km/h de media
+
+https://es.wikipedia.org/wiki/Metrorrey
+
+https://www.alamys.org/wp-content/uploads/2021/04/Metrorrey-2019.pdf
