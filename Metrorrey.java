@@ -8,7 +8,7 @@ public class Metrorrey {
     int eActual;
 
     //Si lo hacemos en tabla, declaracion estaciones
-    public static final int[][] tabla = new int[23][33];
+    public static final int[][] tabla = new int[38][38];
 
     int TALLERES = 0;
     int SAN_BERNABE = 1;
