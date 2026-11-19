@@ -1,0 +1,48 @@
+Uso para sacar las coordenadas de OpenStreetMap y con https://www.movable-type.co.uk/scripts/latlong.html para pasarlo a km
+
+Línea 1
+
+Talleres -> San Bernabé: 1.38 km 
+San Bernabé -> Unidad Modelo: 0.99 km 
+Unidad Modelo -> Aztlán: 1.34 km 
+Aztlán -> Penitenciaría: 1.09 km 
+Penitenciaría -> Alfonso Reyes: 0.83 km 
+Alfonso Reyes -> Mitras: 1.11 km
+Mitras -> Simón Bolívar: 0.79 km 
+Simón Bolívar -> Hospital: 0.76 km 
+Hospital -> Edison: 1.20 km
+Edison -> Central: 0.92 km
+Central -> Cuauhtémoc: 0.69 km 
+Cuauhtémoc -> Del Golfo: 1.09 km 
+Del Golfo -> Félix U. Gomez: 0.98 km 
+Félix U. Gomez -> Arena Monterrey: 0.88 km
+Arena Monterrey -> Y Griega: 0.87 km
+Y Griega -> Eloy Cavazos: 1.58 km 
+Eloy Cavazos -> Lerdo de Tejada: 1.19 km 
+Lerdo de Tejada -> Exposición: 0.68 km 
+
+Línea 2 
+
+Sendero -> Santiago Tapia: 1.09 km
+Santiago Tapia -> San Nicolás: 0.78 km
+San Nicolás -> Anáhuac: 1.50 km
+Anáhuac -> Universidad: 1.81 km
+Universidad -> Niños Heroes: 0.86 km
+Niños Heroes -> Regina: 1.05 km
+Regina -> General Anaya: 1.27 km
+General Anaya -> Cuauhtémoc: 1.24 km
+Cuauhtémoc -> Alameda: 0.99 km
+Alameda -> Fundadores: 0.53 km
+Fundadores -> Padre Mier: 0.52 km
+Padre Mier -> General I. Zaragoza: 0.55 km
+
+Línea 3 
+
+Hospital Metropolitano -> Los Ángeles: 1.24 km
+Los Ángeles -> Ruiz Cortinez: 0.70 km
+Ruiz Cortinez -> Moderna: 0.53 km
+Moderna -> Metalúrgicos: 1.20 km
+Metalúrgicos -> Félix U. Gómez: 0.68 km
+Félix U. Gómez -> Colonia Obrera: 0.62 km
+Colonia Obrera -> Santa Lucía: 0.77 km
+Santa Lucía -> General I. Zaragoza: 1.24 km
