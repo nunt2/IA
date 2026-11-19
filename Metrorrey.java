@@ -8,6 +8,8 @@ public class Metrorrey {
     int eActual;
 
     //Si lo hacemos en tabla, declaracion estaciones
+    public static final int[][] tabla = new int[23][33];
+
     int TALLERES = 0;
     int SAN_BERNABE = 1;
     int UNIDAD_MODELO = 2;
@@ -32,7 +34,7 @@ public class Metrorrey {
     int SAN_NICOLAS = 21;
     int ANAHUAC = 22;
     int UNIVERSIDAD = 23;
-    int NIÑOS_HEROES = 24;
+    int NINOS_HEROES = 24;
     int REGINA = 25;
     int GRAL_ANAYA = 26;
     int ALAMEDA = 27;
