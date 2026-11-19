@@ -54,12 +54,15 @@ public class Metrorrey {
         boolean lluvia;
         LocalTime hora;
         double wTiempo = 1.0;
-        double transbordo = 3.0;
         double hayLluvia = 1.5;
-        static final double VMAX = 70.0;
+
     }
 
-    public void heuristica(int estacion) {
+    public int heuristica(int estacion, int linea, boolean trasbordo) {
+        return 1;
+    }
 
+    public int hora(int linea, LocalTime h) {
+        return 2;
     }
 }
