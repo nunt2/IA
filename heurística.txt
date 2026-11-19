@@ -1,0 +1,3 @@
+h(x) = 100 * tiempo(Si llueve tambien * 1,5) + (Si lluvia distancia * 50) + 100 * hora(int linea, LocalTime hora) + 100 * (hora(linea nueva, hora) + tiempo andar) 
+
+hora() = según línea y hora 100* tiempo.
