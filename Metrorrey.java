@@ -11,5 +11,5 @@ public class Metrorrey {
         double transbordo = 3.0;
         double hayLluvia = 1.5;
         static final double VMAX = 70.0;
-    }
+    } nigga
 }
