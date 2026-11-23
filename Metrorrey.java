@@ -1,5 +1,6 @@
 
 import java.time.LocalTime;
+import java.util.ArrayList;
 
 public class Metrorrey {
 
@@ -9,6 +10,7 @@ public class Metrorrey {
 
     //Si lo hacemos en tabla, declaracion estaciones
     public static final int[][] tabla = new int[38][38];
+    public ArrayList<Integer> res = new ArrayList<>();
 
     int TALLERES = 0;
     int SAN_BERNABE = 1;
@@ -65,4 +67,9 @@ public class Metrorrey {
     public int hora(int linea, LocalTime h) {
         return 2;
     }
+
+    public void A_estrella() {
+
+    }
+
 }
