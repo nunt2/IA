@@ -1,6 +1,7 @@
 
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class Metrorrey {
 
@@ -11,11 +12,11 @@ public class Metrorrey {
     int eFinal;
     boolean lluvia;
 
-    //Si lo hacemos en tabla, declaracion estaciones
-    public static final int[][] tabla_normal = new int[38][38];
-    public static final int[][] tabla_horaPunta = new int[38][38];
-    public static final int[][] tabla_normal_lluvia = new int[38][38];
-    public static final int[][] tabla_horaPunta_lluvia = new int[38][38];
+    public static final int[][] tabla_distancias = new int[38][38];
+
+    /*La idea es meter el num de cada estación como clave y en el array de ints meter los datos, y luego en la tabla 
+    representar que estaciones están conectadas y distancia entre ellas */
+    public HashMap<Integer, int[]> datos = new HashMap<>();
 
     public ArrayList<Integer> res = new ArrayList<>();
 
