@@ -7,9 +7,16 @@ public class Metrorrey {
     int contador = 0;
     LocalTime hActual;
     int eActual;
+    int eInicial;
+    int eFinal;
+    boolean lluvia;
 
     //Si lo hacemos en tabla, declaracion estaciones
-    public static final int[][] tabla = new int[38][38];
+    public static final int[][] tabla_normal = new int[38][38];
+    public static final int[][] tabla_horaPunta = new int[38][38];
+    public static final int[][] tabla_normal_lluvia = new int[38][38];
+    public static final int[][] tabla_horaPunta_lluvia = new int[38][38];
+
     public ArrayList<Integer> res = new ArrayList<>();
 
     int TALLERES = 0;
@@ -50,6 +57,15 @@ public class Metrorrey {
     int RUIZ_CORTINES = 35;
     int LOS_ANGELES = 36;
     int HOSPITAL_METROPOLITANO = 37;
+
+    public Metrorrey(int estacionInicial, int estacionFinal, LocalTime hora, boolean hayLluvia) {
+        eInicial = estacionInicial;
+        eFinal = estacionFinal;
+        hActual = hora;
+        lluvia = hayLluvia;
+
+        //Declarar valores en tablas
+    }
 
     static class Contexto {
 
