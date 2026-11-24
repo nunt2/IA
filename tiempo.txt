@@ -15,8 +15,8 @@ Edison -> Central: 2 min
 Central -> Cuauhtémoc: 2 min
 Cuauhtémoc -> Del Golfo: 2 min
 Del Golfo -> Félix U. Gomez: 1 min
-Félix U. Gomez -> Arena Monterrey: 2 min
-Arena Monterrey -> Y Griega: 2 min
+Félix U. Gomez -> Parque Fundidora: 2 min
+Parque Fundidora -> Y Griega: 2 min
 Y Griega -> Eloy Cavazos: 3 min
 Eloy Cavazos -> Lerdo de Tejada:  2 min
 Lerdo de Tejada -> Exposición:  2 min
