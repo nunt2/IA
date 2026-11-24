@@ -15,7 +15,8 @@ public class Metrorrey {
     public static final int[][] tabla_distancias = new int[38][38];
 
     /*La idea es meter el num de cada estación como clave y en el array de ints meter los datos, y luego en la tabla 
-    representar que estaciones están conectadas y distancia entre ellas */
+    representar que estaciones están conectadas y distancia entre ellas 
+    Valores en int[] = {linea de la parada, }*/
     public HashMap<Integer, int[]> datos = new HashMap<>();
 
     public ArrayList<Integer> res = new ArrayList<>();
@@ -66,6 +67,7 @@ public class Metrorrey {
         lluvia = hayLluvia;
 
         //Declarar valores en tablas
+        datos.put(TALLERES, new int[]{1, 2, 3});
     }
 
     static class Contexto {
