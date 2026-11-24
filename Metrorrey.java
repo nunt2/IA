@@ -23,8 +23,9 @@ public class Metrorrey {
 
     /*La idea es meter el num de cada estación como clave y en el array de ints meter los datos, y luego en la tabla 
     representar que estaciones están conectadas y distancia entre ellas 
-    Valores en int[] = {linea de la parada, si afecta lluvia o no (si es subterranea) 1 = si afecta 0 = no afecta}*/
-    public HashMap<Integer, int[]> datos = new HashMap<>();
+    Valores en double[] = {linea de la parada, si afecta lluvia o no (si es subterranea) 1 = si afecta 0 = no afecta,
+    coordenadas geográficas}*/
+    public HashMap<Integer, double[]> datos = new HashMap<>();
 
     int TALLERES = 0;
     int SAN_BERNABE = 1;
@@ -76,51 +77,51 @@ public class Metrorrey {
 
         //Declarar valores en datos
         //Línea 1
-        datos.put(TALLERES, new int[]{1, 1});
-        datos.put(SAN_BERNABE, new int[]{1, 1});
-        datos.put(UNIDAD_MODELO, new int[]{1, 1});
-        datos.put(AZTLAN, new int[]{1, 1});
-        datos.put(PENITENCIARIA, new int[]{1, 1});
-        datos.put(ALFONSO_REYES, new int[]{1, 1});
-        datos.put(MITRAS, new int[]{1, 1});
-        datos.put(SIMON_BOLIVAR, new int[]{1, 1});
-        datos.put(HOSPITAL, new int[]{1, 1});
-        datos.put(EDISON, new int[]{1, 1});
-        datos.put(CENTRAL, new int[]{1, 1});
-        datos.put(CUAUHTEMOC_1, new int[]{1, 1});
-        datos.put(DEL_GOLFO, new int[]{1, 1});
-        datos.put(FELIX_U_GOMEZ_1, new int[]{1, 1});
-        datos.put(PARQUE_FUNDIDORA, new int[]{1, 1});
-        datos.put(Y_GRIEGA, new int[]{1, 1});
-        datos.put(ELOY_CAVAZOS, new int[]{1, 1});
-        datos.put(LERDO_DE_TEJEDA, new int[]{1, 1});
-        datos.put(EXPOSICION, new int[]{1, 1});
+        datos.put(TALLERES, new double[]{1.0, 1.0, 25.7592225, -100.3684444});
+        datos.put(SAN_BERNABE, new double[]{1.0, 1.0, 25.7484133, -100.3616769});
+        datos.put(UNIDAD_MODELO, new double[]{1.0, 1.0, 25.7418917, -100.3549436});
+        datos.put(AZTLAN, new double[]{1.0, 1.0, 25.7320912, -100.3472248});
+        datos.put(PENITENCIARIA, new double[]{1.0, 1.0, 25.7232808, -100.3425338});
+        datos.put(ALFONSO_REYES, new double[]{1.0, 1.0, 25.7157763, -100.3424743});
+        datos.put(MITRAS, new double[]{1.0, 1.0, 25.7058311, -100.3423898});
+        datos.put(SIMON_BOLIVAR, new double[]{1.0, 1.0, 25.6987491, -100.3431812});
+        datos.put(HOSPITAL, new double[]{1.0, 1.0, 25.6919305, -100.3440963});
+        datos.put(EDISON, new double[]{1.0, 1.0, 25.6869288, -100.3334516});
+        datos.put(CENTRAL, new double[]{1.0, 1.0, 25.6869903, -100.3242354});
+        datos.put(CUAUHTEMOC_1, new double[]{1.0, 1.0, 25.6861981, -100.3173583});
+        datos.put(DEL_GOLFO, new double[]{1.0, 1.0, 25.6850601, -100.3065706});
+        datos.put(FELIX_U_GOMEZ_1, new double[]{1.0, 1.0, 25.6839908, -100.2968587});
+        datos.put(PARQUE_FUNDIDORA, new double[]{1.0, 1.0, 25.6837352, -100.2881288});
+        datos.put(Y_GRIEGA, new double[]{1.0, 1.0, 25.6832849, -100.2794542});
+        datos.put(ELOY_CAVAZOS, new double[]{1.0, 1.0, 25.6800659, -100.2641447});
+        datos.put(LERDO_DE_TEJEDA, new double[]{1.0, 1.0, 25.6798100, -100.2522430});
+        datos.put(EXPOSICION, new double[]{1.0, 1.0, 25.6795144, -100.2454328});
 
         //Línea 2
-        datos.put(SENDERO, new int[]{2, 1});
-        datos.put(SANTIAGO_TAPIA, new int[]{2, 1});
-        datos.put(SAN_NICOLAS, new int[]{2, 1});
-        datos.put(ANAHUAC, new int[]{2, 1});
-        datos.put(UNIVERSIDAD, new int[]{2, 1});
-        datos.put(NINOS_HEROES, new int[]{2, 1});
-        datos.put(REGINA, new int[]{2, 0});
-        datos.put(GRAL_ANAYA, new int[]{2, 0});
-        datos.put(CUAUHTEMOC_2, new int[]{2, 0});
-        datos.put(ALAMEDA, new int[]{2, 0});
-        datos.put(FUNDADORES, new int[]{2, 0});
-        datos.put(PADRE_MIER, new int[]{2, 0});
-        datos.put(GRAL_I_ZARAGOZA_2, new int[]{2, 0});
+        datos.put(SENDERO, new double[]{2.0, 1.0, 25.7688063, -100.2928666});
+        datos.put(SANTIAGO_TAPIA, new double[]{2.0, 1.0, 25.7593652, -100.2956475});
+        datos.put(SAN_NICOLAS, new double[]{2.0, 1.0, 25.7526724, -100.2980396});
+        datos.put(ANAHUAC, new double[]{2.0, 1.0, 25.7398493, -100.3026342});
+        datos.put(UNIVERSIDAD, new double[]{2.0, 1.0, 25.7243785, -100.3082101});
+        datos.put(NINOS_HEROES, new double[]{2.0, 1.0, 25.7170416, -100.3108051});
+        datos.put(REGINA, new double[]{2.0, 0, 25.7080838, -100.3140539});
+        datos.put(GRAL_ANAYA, new double[]{2.0, 0, 25.6963762, -100.3168927});
+        datos.put(CUAUHTEMOC_2, new double[]{2.0, 0, 25.6863465, -100.3169009});
+        datos.put(ALAMEDA, new double[]{2.0, 0, 25.6769996, -100.3181672});
+        datos.put(FUNDADORES, new double[]{2.0, 0, 25.6722768, -100.3187897});
+        datos.put(PADRE_MIER, new double[]{2.0, 0, 25.6686077, -100.3155673});
+        datos.put(GRAL_I_ZARAGOZA_2, new double[]{2.0, 0, 25.6677490, -100.3102087});
 
         //Línea 3
-        datos.put(GRAL_I_ZARAGOZA_3, new int[]{3, 0});
-        datos.put(SANTA_LUCIA, new int[]{3, 1});
-        datos.put(COL_OBRERA, new int[]{3, 1});
-        datos.put(FELIX_U_GOMEZ_3, new int[]{3, 1});
-        datos.put(METALURGICOS, new int[]{3, 1});
-        datos.put(COL_MODERNA, new int[]{3, 1});
-        datos.put(RUIZ_CORTINES, new int[]{3, 1});
-        datos.put(LOS_ANGELES, new int[]{3, 1});
-        datos.put(HOSPITAL_METROPOLITANO, new int[]{3, 1});
+        datos.put(GRAL_I_ZARAGOZA_3, new double[]{3.0, 0, 25.6677490, -100.3102087});
+        datos.put(SANTA_LUCIA, new double[]{3.0, 1.0, 25.6715040, -100.2985066});
+        datos.put(COL_OBRERA, new double[]{3.0, 1.0, 25.6783525, -100.2976026});
+        datos.put(FELIX_U_GOMEZ_3, new double[]{3.0, 1.0, 25.6839271, -100.2968293});
+        datos.put(METALURGICOS, new double[]{3.0, 1.0, 25.6899605, -100.2959802});
+        datos.put(COL_MODERNA, new double[]{3.0, 1.0, 25.7003325, -100.2927707});
+        datos.put(RUIZ_CORTINES, new double[]{3.0, 1.0, 25.7032854, -100.2885553});
+        datos.put(LOS_ANGELES, new double[]{3.0, 1.0, 25.7071884, -100.2830408});
+        datos.put(HOSPITAL_METROPOLITANO, new double[]{3.0, 1.0, 25.7139752, -100.2732251});
 
         //Rellenamos la tabla de tiempo y relaciones
         //Línea 1
@@ -205,6 +206,21 @@ public class Metrorrey {
                 return 12.5;
             }
         }
+    }
+
+    double distanciaFin(int estacion) {
+        double Radio = 6371;
+
+        double lat1Rad = Math.toRadians(datos.get(estacion)[2]);
+        double lat2Rad = Math.toRadians(datos.get(eFinal)[2]);
+        double lon1Rad = Math.toRadians(datos.get(estacion)[3]);
+        double lon2Rad = Math.toRadians(datos.get(eFinal)[3]);
+
+        double x = (lon2Rad - lon1Rad) * Math.cos((lat1Rad + lat2Rad) / 2);
+        double y = (lat2Rad - lat1Rad);
+        double dist = Math.sqrt(x * x + y * y) * Radio;
+
+        return dist;
     }
 
     public void A_estrella() {
