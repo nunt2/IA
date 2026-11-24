@@ -208,6 +208,7 @@ public class Metrorrey {
         }
     }
 
+    //Esta función para calcular la distancia la he sacado de https://www.baeldung.com/java-find-distance-between-points, y  modificado nombres
     double distanciaFin(int estacion) {
         double Radio = 6371;
 
