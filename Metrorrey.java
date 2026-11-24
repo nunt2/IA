@@ -1,6 +1,5 @@
 
 import java.time.LocalTime;
-import java.util.ArrayList;
 import java.util.HashMap;
 
 public class Metrorrey {
@@ -20,15 +19,13 @@ public class Metrorrey {
     LocalTime noche_2 = LocalTime.of(22, 30);
     LocalTime cierre = LocalTime.of(0, 0);
 
-    public static final int[][] tabla_tiempos = new int[38][38];
+    public static final double[][] tabla_tiempos = new double[38][38];
 
     /*La idea es meter el num de cada estación como clave y en el array de ints meter los datos, y luego en la tabla 
     representar que estaciones están conectadas y distancia entre ellas 
     Valores en int[] = {linea de la parada, si afecta lluvia o no (si es subterranea) 1 = si afecta 0 = no afecta, si tiene trasbordo 1 = si tiene 0 = no,
     (si tiene trasbordo) = línea trasbordo, si no = 0}*/
     public HashMap<Integer, int[]> datos = new HashMap<>();
-
-    public ArrayList<Integer> res = new ArrayList<>();
 
     int TALLERES = 0;
     int SAN_BERNABE = 1;
@@ -171,27 +168,26 @@ public class Metrorrey {
         }
     }
 
-    static class Contexto {
+    public double heuristica(int estacionBase, int estacionDestino) {
+        double res;
+        res = 100 * tabla_tiempos[estacionBase][estacionDestino];
+        //Si llueve y no son las dos estaciones subterraneas, le mete el debuffo de lluvia 
+        if (lluvia && !(datos.get(estacionBase)[1] == 0 && datos.get(estacionDestino)[1] == 0)) {
+            res = res * 1.5;
+        }
+        res = res + 1;
 
-        boolean lluvia;
-        LocalTime hora;
-        double wTiempo = 1.0;
-        double hayLluvia = 1.5;
-
+        return res;
     }
 
-    public int heuristica(int estacion, int linea, boolean trasbordo) {
-        return 1;
-    }
-
-    public int hora(int linea, LocalTime h) {
+    public double hora(int linea, LocalTime h) {
         if ((linea == 3) || (h.compareTo(apertura) > 0 && h.compareTo(madrugada) < 0) || (h.compareTo(noche_2) > 0 && (h.compareTo(cierre) < 0))) {
             return 15;
         } else {
             if ((h.compareTo(madrugada) > 0 && h.compareTo(mañana) < 0) || (h.compareTo(tarde) > 0 && (h.compareTo(noche) < 0))) {
                 return 4;
             } else {
-                return 13;
+                return 12.5;
             }
         }
     }
