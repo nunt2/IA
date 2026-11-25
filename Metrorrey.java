@@ -24,7 +24,7 @@ public class Metrorrey {
     /*La idea es meter el num de cada estación como clave y en el array de ints meter los datos, y luego en la tabla 
     representar que estaciones están conectadas y distancia entre ellas 
     Valores en double[] = {linea de la parada, si afecta lluvia o no (si es subterranea) 1 = si afecta 0 = no afecta,
-    coordenadas geográficas}*/
+    coordenadas geográficas para calcular distancia entre estaciones, las usa el metodo distancia}*/
     public HashMap<Integer, double[]> datos = new HashMap<>();
 
     static final int TALLERES = 0;
