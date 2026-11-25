@@ -180,7 +180,7 @@ public class Metrorrey {
         }
     }
 
-    public double heuristica(int estacionBase, int estacionDestino) {
+    public double peso(int estacionBase, int estacionDestino) {
         double res;
         res = 100 * tabla_tiempos[estacionBase][estacionDestino];
         //Si llueve y no son las dos estaciones subterraneas, le mete el debuffo de lluvia 
@@ -209,7 +209,7 @@ public class Metrorrey {
     }
 
     //Esta función para calcular la distancia la he sacado de https://www.baeldung.com/java-find-distance-between-points, y  modificado nombres
-    double distanciaFin(int estacion) {
+    double heuristica(int estacion) {
         double Radio = 6371;
 
         double lat1Rad = Math.toRadians(datos.get(estacion)[2]);
