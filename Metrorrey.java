@@ -1,6 +1,6 @@
 
 import java.time.LocalTime;
-import java.util.HashMap;
+import java.util.*;
 
 public class Metrorrey {
 
@@ -225,7 +225,25 @@ public class Metrorrey {
     }
 
     public void A_estrella() {
+        double[] D = new double[41];
+        Arrays.fill(D, Double.MAX_VALUE);
+        D[eInicial] = 0;
+        int[] P = new int[41];
+        Arrays.fill(P, -1);
+        P[eInicial] = 0;
+        boolean[] cerrados = new boolean[41];
+        Arrays.fill(cerrados, false);
+        boolean llegado = false;
+        int camino = 0;
+        int v;
+        while (!llegado) {
+            int cont = 0;
+            for (int i = 0; i > D.length; i++) {
+                if (D[i] >= camino) {
 
+                }
+            }
+        }
     }
 
 }
