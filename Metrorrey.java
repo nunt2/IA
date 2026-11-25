@@ -19,7 +19,7 @@ public class Metrorrey {
     LocalTime noche_2 = LocalTime.of(22, 30);
     LocalTime cierre = LocalTime.of(0, 0);
 
-    public static final double[][] tabla_tiempos = new double[40][40];
+    public static final double[][] tabla_tiempos = new double[41][41];
 
     /*La idea es meter el num de cada estación como clave y en el array de ints meter los datos, y luego en la tabla 
     representar que estaciones están conectadas y distancia entre ellas 
@@ -27,47 +27,47 @@ public class Metrorrey {
     coordenadas geográficas}*/
     public HashMap<Integer, double[]> datos = new HashMap<>();
 
-    int TALLERES = 0;
-    int SAN_BERNABE = 1;
-    int UNIDAD_MODELO = 2;
-    int AZTLAN = 3;
-    int PENITENCIARIA = 4;
-    int ALFONSO_REYES = 5;
-    int MITRAS = 6;
-    int SIMON_BOLIVAR = 7;
-    int HOSPITAL = 8;
-    int EDISON = 9;
-    int CENTRAL = 10;
-    int CUAUHTEMOC_1 = 11;
-    int DEL_GOLFO = 12;
-    int FELIX_U_GOMEZ_1 = 13;
-    int PARQUE_FUNDIDORA = 14;
-    int Y_GRIEGA = 15;
-    int ELOY_CAVAZOS = 16;
-    int LERDO_DE_TEJEDA = 17;
-    int EXPOSICION = 18;
-    int SENDERO = 19;
-    int SANTIAGO_TAPIA = 20;
-    int SAN_NICOLAS = 21;
-    int ANAHUAC = 22;
-    int UNIVERSIDAD = 23;
-    int NINOS_HEROES = 24;
-    int REGINA = 25;
-    int GRAL_ANAYA = 26;
-    int CUAUHTEMOC_2 = 38;
-    int ALAMEDA = 27;
-    int FUNDADORES = 28;
-    int PADRE_MIER = 29;
-    int GRAL_I_ZARAGOZA_2 = 30;
-    int GRAL_I_ZARAGOZA_3 = 39;
-    int SANTA_LUCIA = 31;
-    int COL_OBRERA = 32;
-    int FELIX_U_GOMEZ_3 = 40;
-    int METALURGICOS = 33;
-    int COL_MODERNA = 34;
-    int RUIZ_CORTINES = 35;
-    int LOS_ANGELES = 36;
-    int HOSPITAL_METROPOLITANO = 37;
+    static final int TALLERES = 0;
+    static final int SAN_BERNABE = 1;
+    static final int UNIDAD_MODELO = 2;
+    static final int AZTLAN = 3;
+    static final int PENITENCIARIA = 4;
+    static final int ALFONSO_REYES = 5;
+    static final int MITRAS = 6;
+    static final int SIMON_BOLIVAR = 7;
+    static final int HOSPITAL = 8;
+    static final int EDISON = 9;
+    static final int CENTRAL = 10;
+    static final int CUAUHTEMOC_1 = 11;
+    static final int DEL_GOLFO = 12;
+    static final int FELIX_U_GOMEZ_1 = 13;
+    static final int PARQUE_FUNDIDORA = 14;
+    static final int Y_GRIEGA = 15;
+    static final int ELOY_CAVAZOS = 16;
+    static final int LERDO_DE_TEJEDA = 17;
+    static final int EXPOSICION = 18;
+    static final int SENDERO = 19;
+    static final int SANTIAGO_TAPIA = 20;
+    static final int SAN_NICOLAS = 21;
+    static final int ANAHUAC = 22;
+    static final int UNIVERSIDAD = 23;
+    static final int NINOS_HEROES = 24;
+    static final int REGINA = 25;
+    static final int GRAL_ANAYA = 26;
+    static final int CUAUHTEMOC_2 = 38;
+    static final int ALAMEDA = 27;
+    static final int FUNDADORES = 28;
+    static final int PADRE_MIER = 29;
+    static final int GRAL_I_ZARAGOZA_2 = 30;
+    static final int GRAL_I_ZARAGOZA_3 = 39;
+    static final int SANTA_LUCIA = 31;
+    static final int COL_OBRERA = 32;
+    static final int FELIX_U_GOMEZ_3 = 40;
+    static final int METALURGICOS = 33;
+    static final int COL_MODERNA = 34;
+    static final int RUIZ_CORTINES = 35;
+    static final int LOS_ANGELES = 36;
+    static final int HOSPITAL_METROPOLITANO = 37;
 
     public Metrorrey(int estacionInicial, int estacionFinal, LocalTime hora, boolean hayLluvia) {
         eInicial = estacionInicial;
@@ -171,8 +171,8 @@ public class Metrorrey {
         tabla_tiempos[RUIZ_CORTINES][LOS_ANGELES] = 3;
         tabla_tiempos[LOS_ANGELES][HOSPITAL_METROPOLITANO] = 1;
 
-        for (int i = 0; i < 40; i++) {
-            for (int j = 0; j < 40; j++) {
+        for (int i = 0; i < 41; i++) {
+            for (int j = 0; j < 41; j++) {
                 if (tabla_tiempos[i][j] > 0) {
                     tabla_tiempos[j][i] = tabla_tiempos[i][j];
                 }
@@ -190,17 +190,17 @@ public class Metrorrey {
 
         //Si las líneas de las estaciones son diferentes, suma el peso del tiempo de espera de la línea a coger
         if (datos.get(estacionBase)[0] != datos.get(estacionDestino)[0]) {
-            res = res + 100 * hora(estacionDestino, hActual);
+            res = res + 100 * hora(datos.get(estacionDestino)[0], hActual);
         }
 
         return res;
     }
 
-    public double hora(int linea, LocalTime h) {
-        if ((linea == 3) || (h.compareTo(apertura) > 0 && h.compareTo(madrugada) < 0) || (h.compareTo(noche_2) > 0 && (h.compareTo(cierre) < 0))) {
+    public double hora(double linea, LocalTime h) {
+        if ((linea == 3) || (h.compareTo(apertura) > 0 && h.compareTo(madrugada) < 0) || h.compareTo(noche_2) > 0 || h.equals(cierre)) {
             return 15;
         } else {
-            if ((h.compareTo(madrugada) > 0 && h.compareTo(mañana) < 0) || (h.compareTo(tarde) > 0 && (h.compareTo(noche) < 0))) {
+            if ((h.compareTo(madrugada) >= 0 && h.compareTo(mañana) < 0) || (h.compareTo(tarde) >= 0 && (h.compareTo(noche) < 0))) {
                 return 4;
             } else {
                 return 12.5;
@@ -221,7 +221,7 @@ public class Metrorrey {
         double y = (lat2Rad - lat1Rad);
         double dist = Math.sqrt(x * x + y * y) * Radio;
 
-        return dist;
+        return dist * 80;
     }
 
     public void A_estrella() {
