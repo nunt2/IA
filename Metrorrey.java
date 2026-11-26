@@ -128,6 +128,10 @@ public class Metrorrey {
         datos.put(LOS_ANGELES, new double[]{3.0, 1.0, 25.7071884, -100.2830408});
         datos.put(HOSPITAL_METROPOLITANO, new double[]{3.0, 1.0, 25.7139752, -100.2732251});
 
+        datos.put(CUAUHTEMOC, new double[]{.0, 1.0, 25.6861981, -100.3173583});
+        datos.put(GRAL_I_ZARAGOZA, new double[]{.0, 1.0, 25.6677490, -100.3102087});
+        datos.put(FELIX_U_GOMEZ, new double[]{.0, 1.0, 25.6839271, -100.2968293});
+
         //Rellenamos la tabla de tiempo y relaciones
         //Línea 1
         tabla_tiempos[TALLERES][SAN_BERNABE] = 2;
@@ -188,7 +192,13 @@ public class Metrorrey {
     public void trasbordo_inicio() {
         switch (eInicial) {
             case 41:
-                if (datos.get(eFinal)[0] == 1) {
+                if (eFinal == 42) {
+                    eInicial = 11;
+                    break;
+                } else if (eFinal == 43) {
+                    eInicial = 38;
+                    break;
+                } else if (datos.get(eFinal)[0] == 1) {
                     eInicial = 11;
                     break;
                 } else {
@@ -196,7 +206,13 @@ public class Metrorrey {
                     break;
                 }
             case 42:
-                if (datos.get(eFinal)[0] == 1) {
+                if (eFinal == 41) {
+                    eInicial = 13;
+                    break;
+                } else if (eFinal == 43) {
+                    eInicial = 40;
+                    break;
+                } else if (datos.get(eFinal)[0] == 1) {
                     eInicial = 13;
                     break;
                 } else {
@@ -204,11 +220,64 @@ public class Metrorrey {
                     break;
                 }
             case 43:
-                if (datos.get(eFinal)[0] == 2) {
+                if (eFinal == 41) {
+                    eInicial = 30;
+                    break;
+                } else if (eFinal == 42) {
+                    eInicial = 39;
+                    break;
+                } else if (datos.get(eFinal)[0] == 2) {
                     eInicial = 30;
                     break;
                 } else {
                     eInicial = 39;
+                    break;
+                }
+        }
+    }
+
+    public void trasbordo_fin() {
+        switch (eFinal) {
+            case 41:
+                if (eInicial == 42) {
+                    eFinal = 11;
+                    break;
+                } else if (eInicial == 43) {
+                    eFinal = 38;
+                    break;
+                } else if (datos.get(eInicial)[0] == 1) {
+                    eFinal = 11;
+                    break;
+                } else {
+                    eFinal = 38;
+                    break;
+                }
+            case 42:
+                if (eInicial == 41) {
+                    eFinal = 13;
+                    break;
+                } else if (eInicial == 43) {
+                    eFinal = 40;
+                    break;
+                } else if (datos.get(eInicial)[0] == 1) {
+                    eFinal = 13;
+                    break;
+                } else {
+                    eFinal = 40;
+                    break;
+                }
+            case 43:
+                if (eInicial == 41) {
+                    eFinal = 30;
+                    break;
+                } else if (eInicial == 42) {
+                    eFinal = 39;
+                    break;
+                } else if (datos.get(eInicial)[0] == 2) {
+                    eFinal = 30;
+                    break;
+                } else {
+                    eFinal = 39;
                     break;
                 }
         }
@@ -318,8 +387,9 @@ public class Metrorrey {
 
     public static void main(String[] args) throws InterruptedException {
         LocalTime date = LocalTime.of(12, 0);
-        Metrorrey prueba = new Metrorrey(CUAUHTEMOC, METALURGICOS, date, true);
+        Metrorrey prueba = new Metrorrey(CUAUHTEMOC, FELIX_U_GOMEZ, date, true);
         prueba.trasbordo_inicio();
+        prueba.trasbordo_fin();
         ArrayList<Integer> camino = prueba.A_estrella();
         Iterator<Integer> it = camino.iterator();
         int estacion;
