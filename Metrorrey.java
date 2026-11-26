@@ -70,6 +70,10 @@ public class Metrorrey {
     static final int LOS_ANGELES = 36;
     static final int HOSPITAL_METROPOLITANO = 37;
 
+    static final int CUAUHTEMOC = 41;
+    static final int GRAL_I_ZARAGOZA = 43;
+    static final int FELIX_U_GOMEZ = 42;
+
     public Metrorrey(int estacionInicial, int estacionFinal, LocalTime hora, boolean hayLluvia) {
         eInicial = estacionInicial;
         eFinal = estacionFinal;
@@ -181,6 +185,35 @@ public class Metrorrey {
         }
     }
 
+    public void trasbordo_inicio() {
+        switch (eInicial) {
+            case 41:
+                if (datos.get(eFinal)[0] == 1) {
+                    eInicial = 11;
+                    break;
+                } else {
+                    eInicial = 38;
+                    break;
+                }
+            case 42:
+                if (datos.get(eFinal)[0] == 1) {
+                    eInicial = 13;
+                    break;
+                } else {
+                    eInicial = 40;
+                    break;
+                }
+            case 43:
+                if (datos.get(eFinal)[0] == 2) {
+                    eInicial = 30;
+                    break;
+                } else {
+                    eInicial = 39;
+                    break;
+                }
+        }
+    }
+
     public double peso(int estacionBase, int estacionDestino) {
         double res;
         res = 100 * tabla_tiempos[estacionBase][estacionDestino];
@@ -285,7 +318,8 @@ public class Metrorrey {
 
     public static void main(String[] args) throws InterruptedException {
         LocalTime date = LocalTime.of(12, 0);
-        Metrorrey prueba = new Metrorrey(TALLERES, GRAL_I_ZARAGOZA_3, date, false);
+        Metrorrey prueba = new Metrorrey(CUAUHTEMOC, METALURGICOS, date, true);
+        prueba.trasbordo_inicio();
         ArrayList<Integer> camino = prueba.A_estrella();
         Iterator<Integer> it = camino.iterator();
         int estacion;
