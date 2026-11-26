@@ -249,13 +249,13 @@ public class Metrorrey {
                     v = i;
                 }
             }
-            System.out.println(v);
             sleep(10);
             cerrados[v] = true;
             abiertos[v] = false;
             if (v == eFinal) {
                 llegado = true;
             } else {
+                System.out.println(v);
                 for (int i = 0; i < 41; i++) {
                     if (tabla_tiempos[v][i] > 0 && cerrados[i] == false) {
 
@@ -276,7 +276,7 @@ public class Metrorrey {
         while (sigue) {
             res.addFirst(v);
             v = P[v];
-            if (P[v] == -1) {
+            if (v == -1) {
                 sigue = false;
             }
         }
@@ -289,6 +289,7 @@ public class Metrorrey {
         ArrayList<Integer> camino = prueba.A_estrella();
         Iterator<Integer> it = camino.iterator();
         int estacion;
+        System.out.println("Lista de estaciones en orden: ");
         while (it.hasNext()) {
             estacion = it.next();
             System.out.println("" + estacion + "");
