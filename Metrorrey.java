@@ -234,7 +234,7 @@ public class Metrorrey {
         boolean[] cerrados = new boolean[41];
         Arrays.fill(cerrados, false);
         boolean llegado = false;
-        int camino = 0;
+        double camino = 0;
         int v = 0;
         while (!llegado) {
             double cont = Double.MAX_VALUE;
@@ -244,6 +244,7 @@ public class Metrorrey {
                     v = i;
                 }
             }
+            camino = camino + cont;
             cerrados[v] = true;
             if (v == eFinal) {
                 llegado = true;
