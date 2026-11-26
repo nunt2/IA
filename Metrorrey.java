@@ -225,7 +225,7 @@ public class Metrorrey {
         return dist * 80;
     }
 
-    public void A_estrella() throws InterruptedException {
+    public ArrayList<Integer> A_estrella() throws InterruptedException {
         double[] D = new double[41];
         Arrays.fill(D, Double.MAX_VALUE);
         D[eInicial] = 0;
@@ -241,16 +241,20 @@ public class Metrorrey {
         double camino = 0;
         int v = 0;
         while (!llegado) {
+            v = -1;
             double cont = Double.MAX_VALUE - 1;
             for (int i = 0; i < D.length; i++) {
-                if ((abiertos[i] == true) && D[i] >= camino && D[i] < cont) {
+                if ((abiertos[i] == true) && D[i] + heuristica(i) < cont) {
                     cont = D[i];
                     v = i;
                 }
             }
             System.out.println(v);
-            sleep(1000);
-            camino = camino + cont;
+            sleep(10);
+            if (P[v] != -1) {
+                camino = camino + peso(v, P[v]);
+            }
+
             cerrados[v] = true;
             abiertos[v] = false;
             if (v == eFinal) {
@@ -258,11 +262,12 @@ public class Metrorrey {
             } else {
                 for (int i = 0; i < 41; i++) {
                     if (tabla_tiempos[v][i] > 0 && cerrados[i] == false) {
-                        abiertos[i] = true;
-                        double peso_vecino = heuristica(i) + peso(v, i);
-                        if (D[i] > D[v] + peso_vecino) {
-                            D[i] = camino + peso_vecino;
+
+                        double peso_vecino = D[v] + peso(v, i);
+                        if (D[i] > peso_vecino) {
+                            D[i] = peso_vecino;
                             P[i] = v;
+                            abiertos[i] = true;
                             System.out.println(" vertice: " + i + " heuristica: " + D[i]);
                         }
                     }
@@ -270,12 +275,24 @@ public class Metrorrey {
             }
 
         }
+        ArrayList<Integer> res = new ArrayList<>();
+        while (P[v] != -1) {
+            res.addFirst(v);
+            v = P[v];
+        }
+        return res;
     }
 
     public static void main(String[] args) throws InterruptedException {
         LocalTime date = LocalTime.of(12, 0);
-        Metrorrey prueba = new Metrorrey(ALFONSO_REYES, ALAMEDA, date, false);
-        prueba.A_estrella();
+        Metrorrey prueba = new Metrorrey(TALLERES, GRAL_I_ZARAGOZA_3, date, false);
+        ArrayList<Integer> camino = prueba.A_estrella();
+        Iterator<Integer> it = camino.iterator();
+        int estacion;
+        while (it.hasNext()) {
+            estacion = it.next();
+            System.out.println("" + estacion + "");
+        }
     }
 
 }
