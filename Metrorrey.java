@@ -237,13 +237,28 @@ public class Metrorrey {
         int camino = 0;
         int v = 0;
         while (!llegado) {
-            int cont = Integer.MAX_VALUE;
+            double cont = Double.MAX_VALUE;
             for (int i = 0; i > D.length; i++) {
                 if (D[i] >= camino && D[i] < cont) {
+                    cont = D[i];
                     v = i;
                 }
             }
             cerrados[v] = true;
+            if (v == eFinal) {
+                llegado = true;
+            } else {
+                for (int i = 0; i < 41; i++) {
+                    if (tabla_tiempos[v][i] > 0) {
+                        double peso_vecino = heuristica(i) + peso(v, i);
+                        if (D[i] > D[v] + peso_vecino) {
+                            D[i] = peso_vecino;
+                            P[i] = v;
+                        }
+                    }
+                }
+            }
+
         }
     }
 
