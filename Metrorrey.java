@@ -230,7 +230,7 @@ public class Metrorrey {
         D[eInicial] = 0;
         int[] P = new int[41];
         Arrays.fill(P, -1);
-        P[eInicial] = 0;
+        P[eInicial] = -1;
         boolean[] cerrados = new boolean[41];
         Arrays.fill(cerrados, false);
         boolean llegado = false;
