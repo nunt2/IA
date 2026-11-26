@@ -238,7 +238,7 @@ public class Metrorrey {
         int v = 0;
         while (!llegado) {
             double cont = Double.MAX_VALUE;
-            for (int i = 0; i > D.length; i++) {
+            for (int i = 0; i < D.length; i++) {
                 if (D[i] >= camino && D[i] < cont) {
                     cont = D[i];
                     v = i;
