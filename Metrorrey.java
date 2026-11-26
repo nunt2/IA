@@ -245,16 +245,12 @@ public class Metrorrey {
             double cont = Double.MAX_VALUE - 1;
             for (int i = 0; i < D.length; i++) {
                 if ((abiertos[i] == true) && D[i] + heuristica(i) < cont) {
-                    cont = D[i];
+                    cont = D[i] + heuristica(i);
                     v = i;
                 }
             }
             System.out.println(v);
             sleep(10);
-            if (P[v] != -1) {
-                camino = camino + peso(v, P[v]);
-            }
-
             cerrados[v] = true;
             abiertos[v] = false;
             if (v == eFinal) {
@@ -268,7 +264,7 @@ public class Metrorrey {
                             D[i] = peso_vecino;
                             P[i] = v;
                             abiertos[i] = true;
-                            System.out.println(" vertice: " + i + " heuristica: " + D[i]);
+                            System.out.println(" vertice: " + i + " g: " + D[i]);
                         }
                     }
                 }
