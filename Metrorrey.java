@@ -10,6 +10,7 @@ public class Metrorrey {
     int eInicial;
     int eFinal;
     boolean lluvia;
+    double tiempoTotal = 0;
 
     LocalTime apertura = LocalTime.of(5, 0);
     LocalTime madrugada = LocalTime.of(6, 0);
@@ -371,6 +372,7 @@ public class Metrorrey {
             }
 
         }
+        tiempoTotal = D[eFinal] / 100 + hora(datos.get(eInicial)[0], hActual);
         ArrayList<Integer> res = new ArrayList<>();
         boolean sigue = true;
         while (sigue) {
@@ -396,6 +398,7 @@ public class Metrorrey {
             estacion = it.next();
             System.out.println("" + estacion + "");
         }
+        System.out.println("Tiempo total: " + prueba.tiempoTotal + " min");
     }
 
 }
