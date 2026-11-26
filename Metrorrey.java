@@ -1,4 +1,5 @@
 
+import static java.lang.Thread.sleep;
 import java.time.LocalTime;
 import java.util.*;
 
@@ -224,7 +225,7 @@ public class Metrorrey {
         return dist * 80;
     }
 
-    public void A_estrella() {
+    public void A_estrella() throws InterruptedException {
         double[] D = new double[41];
         Arrays.fill(D, Double.MAX_VALUE);
         D[eInicial] = 0;
@@ -240,24 +241,27 @@ public class Metrorrey {
         double camino = 0;
         int v = 0;
         while (!llegado) {
-            double cont = Double.MAX_VALUE;
+            double cont = Double.MAX_VALUE - 1;
             for (int i = 0; i < D.length; i++) {
                 if ((abiertos[i] == true) && D[i] >= camino && D[i] < cont) {
                     cont = D[i];
                     v = i;
                 }
             }
+            System.out.println(v);
+            sleep(1000);
             camino = camino + cont;
             cerrados[v] = true;
+            abiertos[v] = false;
             if (v == eFinal) {
                 llegado = true;
             } else {
                 for (int i = 0; i < 41; i++) {
-                    if (tabla_tiempos[v][i] > 0) {
+                    if (tabla_tiempos[v][i] > 0 && cerrados[i] == false) {
                         abiertos[i] = true;
                         double peso_vecino = heuristica(i) + peso(v, i);
                         if (D[i] > D[v] + peso_vecino) {
-                            D[i] = peso_vecino;
+                            D[i] = camino + peso_vecino;
                             P[i] = v;
                         }
                     }
@@ -265,6 +269,12 @@ public class Metrorrey {
             }
 
         }
+    }
+
+    public static void main(String[] args) throws InterruptedException {
+        LocalTime date = LocalTime.of(12, 0);
+        Metrorrey prueba = new Metrorrey(ALFONSO_REYES, ALAMEDA, date, false);
+        prueba.A_estrella();
     }
 
 }
