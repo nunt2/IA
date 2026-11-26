@@ -7,7 +7,6 @@ public class Metrorrey {
 
     int contador = 0;
     LocalTime hActual;
-    int eActual;
     int eInicial;
     int eFinal;
     boolean lluvia;
@@ -340,7 +339,6 @@ public class Metrorrey {
         boolean[] cerrados = new boolean[41];
         Arrays.fill(cerrados, false);
         boolean llegado = false;
-        double camino = 0;
         int v = 0;
         while (!llegado) {
             v = -1;
@@ -387,7 +385,7 @@ public class Metrorrey {
 
     public static void main(String[] args) throws InterruptedException {
         LocalTime date = LocalTime.of(12, 0);
-        Metrorrey prueba = new Metrorrey(CUAUHTEMOC, FELIX_U_GOMEZ, date, true);
+        Metrorrey prueba = new Metrorrey(CUAUHTEMOC, METALURGICOS, date, true);
         prueba.trasbordo_inicio();
         prueba.trasbordo_fin();
         ArrayList<Integer> camino = prueba.A_estrella();
