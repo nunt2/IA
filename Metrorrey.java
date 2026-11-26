@@ -235,14 +235,15 @@ public class Metrorrey {
         Arrays.fill(cerrados, false);
         boolean llegado = false;
         int camino = 0;
-        int v;
+        int v = 0;
         while (!llegado) {
-            int cont = 0;
+            int cont = Integer.MAX_VALUE;
             for (int i = 0; i > D.length; i++) {
-                if (D[i] >= camino) {
-
+                if (D[i] >= camino && D[i] < cont) {
+                    v = i;
                 }
             }
+            cerrados[v] = true;
         }
     }
 
