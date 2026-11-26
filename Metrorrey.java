@@ -372,7 +372,7 @@ public class Metrorrey {
             }
 
         }
-        tiempoTotal = D[eFinal] / 100 + hora(datos.get(eInicial)[0], hActual);
+        tiempoTotal = D[eFinal] / 100;
         ArrayList<Integer> res = new ArrayList<>();
         boolean sigue = true;
         while (sigue) {
