@@ -303,9 +303,9 @@ public class Metrorrey {
             return 15;
         } else {
             if ((h.compareTo(madrugada) >= 0 && h.compareTo(mañana) < 0) || (h.compareTo(tarde) >= 0 && (h.compareTo(noche) < 0))) {
-                return 4;
+                return 5;
             } else {
-                return 12.5;
+                return 10;
             }
         }
     }
