@@ -272,9 +272,13 @@ public class Metrorrey {
 
         }
         ArrayList<Integer> res = new ArrayList<>();
-        while (P[v] != -1) {
+        boolean sigue = true;
+        while (sigue) {
             res.addFirst(v);
             v = P[v];
+            if (P[v] == -1) {
+                sigue = false;
+            }
         }
         return res;
     }
