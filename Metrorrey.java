@@ -263,6 +263,7 @@ public class Metrorrey {
                         if (D[i] > D[v] + peso_vecino) {
                             D[i] = camino + peso_vecino;
                             P[i] = v;
+                            System.out.println(" vertice: " + i + " heuristica: " + D[i]);
                         }
                     }
                 }
