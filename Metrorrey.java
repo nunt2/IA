@@ -198,7 +198,7 @@ public class Metrorrey {
                 } else if (eFinal == 43) {
                     eInicial = 38;
                     break;
-                } else if (datos.get(eFinal)[0] == 1) {
+                } else if (datos.get(eFinal)[0] != 2) {
                     eInicial = 11;
                     break;
                 } else {
@@ -212,7 +212,7 @@ public class Metrorrey {
                 } else if (eFinal == 43) {
                     eInicial = 40;
                     break;
-                } else if (datos.get(eFinal)[0] == 1) {
+                } else if (datos.get(eFinal)[0] != 3) {
                     eInicial = 13;
                     break;
                 } else {
@@ -226,7 +226,7 @@ public class Metrorrey {
                 } else if (eFinal == 42) {
                     eInicial = 39;
                     break;
-                } else if (datos.get(eFinal)[0] == 2) {
+                } else if (datos.get(eFinal)[0] != 2) {
                     eInicial = 30;
                     break;
                 } else {
