@@ -301,12 +301,12 @@ public class Metrorrey {
 
     public double hora(double linea, LocalTime h) {
         if ((linea == 3) || (h.compareTo(apertura) > 0 && h.compareTo(madrugada) < 0) || h.compareTo(noche_2) > 0 || h.equals(cierre)) {
-            return 15;
+            return 7.5;
         } else {
             if ((h.compareTo(madrugada) >= 0 && h.compareTo(mañana) < 0) || (h.compareTo(tarde) >= 0 && (h.compareTo(noche) < 0))) {
-                return 5;
+                return 2.5;
             } else {
-                return 10;
+                return 5;
             }
         }
     }
@@ -328,6 +328,10 @@ public class Metrorrey {
     }
 
     public ArrayList<Integer> A_estrella() throws InterruptedException {
+        if (eInicial == eFinal) {
+            System.out.println("El origen y el destino son los mismos");
+            return null;
+        }
         double[] D = new double[41];
         Arrays.fill(D, Double.MAX_VALUE);
         D[eInicial] = 0;
@@ -391,14 +395,16 @@ public class Metrorrey {
         prueba.trasbordo_inicio();
         prueba.trasbordo_fin();
         ArrayList<Integer> camino = prueba.A_estrella();
-        Iterator<Integer> it = camino.iterator();
-        int estacion;
-        System.out.println("Lista de estaciones en orden: ");
-        while (it.hasNext()) {
-            estacion = it.next();
-            System.out.println("" + estacion + "");
+        if (camino != null) {
+            Iterator<Integer> it = camino.iterator();
+            int estacion;
+            System.out.println("Lista de estaciones en orden: ");
+            while (it.hasNext()) {
+                estacion = it.next();
+                System.out.println("" + estacion + "");
+            }
+            System.out.println("Tiempo total: " + prueba.tiempoTotal + " min");
         }
-        System.out.println("Tiempo total: " + prueba.tiempoTotal + " min");
     }
 
 }
