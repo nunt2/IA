@@ -5,7 +5,6 @@ import java.util.*;
 
 public class Metrorrey {
 
-    int contador = 0;
     LocalTime hActual;
     int eInicial;
     int eFinal;
