@@ -88,7 +88,7 @@ public class MetrorreyGUI extends JFrame {
     private final JComboBox<String> comboLinea =
             new JComboBox<>(new String[]{"Todas las líneas", "Línea 1", "Línea 2", "Línea 3"});
     private final JComboBox<Estacion> comboInicio = new JComboBox<>();
-    private final JComboBox<Estacion> comboFinal = new JComboBox<>(ESTACIONES);
+    private final JComboBox<Estacion> comboFinal = new JComboBox<>();
     private final CampoConPista campoHora = new CampoConPista("Hora de salida (HH:mm)");
     private final JCheckBox checkLluvia = new JCheckBox("¿Llueve?");
     private final PanelMapa mapa = new PanelMapa();
@@ -113,13 +113,13 @@ public class MetrorreyGUI extends JFrame {
         setContentPane(contenido);
         getRootPane().setDefaultButton(botonCalcular);
 
-        rellenarInicio();
+        filtrarEstaciones();
         comboLinea.setSelectedIndex(-1);
         comboInicio.setSelectedIndex(-1);
         comboFinal.setSelectedIndex(-1);
 
         comboLinea.addActionListener(e -> {
-            rellenarInicio();
+            filtrarEstaciones();
             limpiarResultado();
         });
         comboInicio.addActionListener(e -> limpiarResultado());
@@ -233,18 +233,7 @@ public class MetrorreyGUI extends JFrame {
         return panel;
     }
 
-    /** El desplegable "Línea" filtra las estaciones de inicio. */
-    private void rellenarInicio() {
-        Object anterior = comboInicio.getSelectedItem();
-        int linea = comboLinea.getSelectedIndex();
-        DefaultComboBoxModel<Estacion> modelo = new DefaultComboBoxModel<>();
-        for (Estacion e : ESTACIONES) {
-            if (linea <= 0 || e.esDeLinea(linea)) modelo.addElement(e);
-        }
-        modelo.setSelectedItem(null);
-        if (anterior != null && modelo.getIndexOf(anterior) >= 0) modelo.setSelectedItem(anterior);
-        comboInicio.setModel(modelo);
-    }
+    filtrarEstaciones();
 
     private void limpiarResultado() {
         version++;
