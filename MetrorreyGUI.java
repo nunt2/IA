@@ -233,7 +233,22 @@ public class MetrorreyGUI extends JFrame {
         return panel;
     }
 
-    filtrarEstaciones();
+    /** El desplegable "Línea" filtra las listas de inicio y final, sin borrar lo ya elegido. */
++    private void filtrarEstaciones() {
++        int linea = comboLinea.getSelectedIndex();
++        filtrar(comboInicio, linea);
++        filtrar(comboFinal, linea);
++    }
++
++    private void filtrar(JComboBox<Estacion> combo, int linea) {
++        Estacion elegida = (Estacion) combo.getSelectedItem();
++        DefaultComboBoxModel<Estacion> modelo = new DefaultComboBoxModel<>();
++        for (Estacion e : ESTACIONES) {
++            if (linea <= 0 || e.esDeLinea(linea) || e == elegida) modelo.addElement(e);
++        }
++        modelo.setSelectedItem(elegida);
++        combo.setModel(modelo);
++    }
 
     private void limpiarResultado() {
         version++;
