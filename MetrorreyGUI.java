@@ -1,274 +1,553 @@
+import javax.imageio.ImageIO;
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.LineBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.plaf.metal.MetalLookAndFeel;
 import java.awt.*;
-import java.awt.geom.Point2D;
+import java.awt.geom.Path2D;
+import java.awt.geom.RoundRectangle2D;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
 import java.time.LocalTime;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashSet;
+import java.time.format.DateTimeParseException;
+import java.util.*;
 import java.util.List;
-import java.util.Set;
 
-/** Interfaz gráfica (Swing) para Metrorrey.java. Usa la clase Metrorrey sin modificarla. */
+/** Interfaz gráfica para Metrorrey. El cálculo de la ruta lo hace Metrorrey.A_estrella(). */
 public class MetrorreyGUI extends JFrame {
 
-    // Metrorrey.java solo tiene constantes con los ids; los nombres se indexan por id.
-    static final String[] NOMBRES = {
-        "Talleres", "San Bernabé", "Unidad Modelo", "Aztlán", "Penitenciaría", "Alfonso Reyes",
-        "Mitras", "Simón Bolívar", "Hospital", "Edison", "Central", "Cuauhtémoc", "Del Golfo",
-        "Félix U. Gómez", "Parque Fundidora", "Y Griega", "Eloy Cavazos", "Lerdo de Tejada",
-        "Exposición", "Sendero", "Santiago Tapia", "San Nicolás", "Anáhuac", "Universidad",
-        "Niños Héroes", "Regina", "Gral. Anaya", "Alameda", "Fundadores", "Padre Mier",
-        "Gral. I. Zaragoza", "Santa Lucía", "Col. Obrera", "Metalúrgicos", "Col. Moderna",
-        "Ruiz Cortines", "Los Ángeles", "Hospital Metropolitano", "Cuauhtémoc",
-        "Gral. I. Zaragoza", "Félix U. Gómez"};
+    /** Estación que se puede elegir. x, y = posición en el plano (referido a un ancho de 2400 px). */
+    private record Estacion(String nombre, int id, int x, int y, int... lineas) {
+        boolean esDeLinea(int linea) {
+            for (int l : lineas) if (l == linea) return true;
+            return false;
+        }
 
-    static final Color[] COLOR_LINEA = {
-        Color.GRAY, new Color(46, 155, 74), new Color(217, 154, 0), new Color(232, 100, 27)};
-    static final DateTimeFormatter HHMM = DateTimeFormatter.ofPattern("HH:mm");
-
-    record Estacion(int id, String nombre, int linea) {
-        @Override public String toString() { return nombre + "  (L" + linea + ")"; }
+        @Override
+        public String toString() {
+            return nombre;
+        }
     }
 
-    record Resultado(Metrorrey m, ArrayList<Integer> camino, double minutos) {}
+    /** Fila de la lista de la ruta. color == null indica un transbordo. */
+    private record Paso(String texto, Color color) { }
 
-    final Metrorrey base = new Metrorrey(0, 1, LocalTime.of(12, 0), false); // solo para leer datos
-    final JComboBox<Estacion> cbIni = new JComboBox<>();
-    final JComboBox<Estacion> cbFin = new JComboBox<>();
-    final JSpinner spHora = new JSpinner(new SpinnerDateModel());
-    final JCheckBox chkLluvia = new JCheckBox("¿Llueve?");
-    final JButton btnCalcular = new JButton("Calcular");
-    final JTextArea txtRuta = new JTextArea();
-    final JLabel lblDuracion = new JLabel("Tiempo de trayecto (Duración): -");
-    final JLabel lblLlegada = new JLabel("Hora de llegada: -");
-    final MapaPanel mapa = new MapaPanel();
+    private record Resultado(List<Integer> camino, double minutos) { }
+
+    private static final Color[] COLOR_LINEA = {
+            Color.GRAY, new Color(0xF9B233), new Color(0x66B65C), new Color(0xE8521B)};
+
+    private static final Estacion[] ESTACIONES = {
+            // Línea 1
+            new Estacion("Talleres", Metrorrey.TALLERES, 714, 468, 1),
+            new Estacion("San Bernabé", Metrorrey.SAN_BERNABE, 785, 527, 1),
+            new Estacion("Unidad Modelo", Metrorrey.UNIDAD_MODELO, 854, 577, 1),
+            new Estacion("Aztlán", Metrorrey.AZTLAN, 917, 628, 1),
+            new Estacion("Penitenciaría", Metrorrey.PENITENCIARIA, 1040, 708, 1),
+            new Estacion("Alfonso Reyes", Metrorrey.ALFONSO_REYES, 1040, 781, 1),
+            new Estacion("Mitras", Metrorrey.MITRAS, 1040, 856, 1),
+            new Estacion("Simón Bolívar", Metrorrey.SIMON_BOLIVAR, 1040, 946, 1),
+            new Estacion("Hospital", Metrorrey.HOSPITAL, 1040, 1037, 1),
+            new Estacion("Edison", Metrorrey.EDISON, 1120, 1041, 1),
+            new Estacion("Central", Metrorrey.CENTRAL, 1209, 1045, 1),
+            new Estacion("Cuauhtémoc", Metrorrey.CUAUHTEMOC, 1297, 1056, 1, 2),
+            new Estacion("Del Golfo", Metrorrey.DEL_GOLFO, 1409, 1084, 1),
+            new Estacion("Félix U. Gómez", Metrorrey.FELIX_U_GOMEZ, 1523, 1108, 1, 3),
+            new Estacion("Parque Fundidora", Metrorrey.PARQUE_FUNDIDORA, 1632, 1156, 1),
+            new Estacion("Y Griega", Metrorrey.Y_GRIEGA, 1739, 1192, 1),
+            new Estacion("Eloy Cavazos", Metrorrey.ELOY_CAVAZOS, 1853, 1202, 1),
+            new Estacion("Lerdo de Tejada", Metrorrey.LERDO_DE_TEJEDA, 1950, 1214, 1),
+            new Estacion("Exposición", Metrorrey.EXPOSICION, 2043, 1214, 1),
+            // Línea 2
+            new Estacion("Sendero", Metrorrey.SENDERO, 1517, 298, 2),
+            new Estacion("Santiago Tapia", Metrorrey.SANTIAGO_TAPIA, 1508, 375, 2),
+            new Estacion("San Nicolás", Metrorrey.SAN_NICOLAS, 1477, 462, 2),
+            new Estacion("Anáhuac", Metrorrey.ANAHUAC, 1437, 582, 2),
+            new Estacion("Universidad", Metrorrey.UNIVERSIDAD, 1400, 667, 2),
+            new Estacion("Niños Héroes", Metrorrey.NINOS_HEROES, 1368, 768, 2),
+            new Estacion("Regina", Metrorrey.REGINA, 1338, 860, 2),
+            new Estacion("General Anaya", Metrorrey.GRAL_ANAYA, 1314, 953, 2),
+            new Estacion("Alameda", Metrorrey.ALAMEDA, 1292, 1151, 2),
+            new Estacion("Fundadores", Metrorrey.FUNDADORES, 1277, 1236, 2),
+            new Estacion("Padre Mier", Metrorrey.PADRE_MIER, 1308, 1303, 2),
+            new Estacion("General I. Zaragoza", Metrorrey.GRAL_I_ZARAGOZA, 1380, 1304, 2, 3),
+            // Línea 3
+            new Estacion("Santa Lucía", Metrorrey.SANTA_LUCIA, 1459, 1263, 3),
+            new Estacion("Col. Obrera", Metrorrey.COL_OBRERA, 1488, 1194, 3),
+            new Estacion("Metalúrgicos", Metrorrey.METALURGICOS, 1538, 1016, 3),
+            new Estacion("Col. Moderna", Metrorrey.COL_MODERNA, 1564, 938, 3),
+            new Estacion("Ruiz Cortines", Metrorrey.RUIZ_CORTINES, 1645, 874, 3),
+            new Estacion("Los Ángeles", Metrorrey.LOS_ANGELES, 1714, 822, 3),
+            new Estacion("Hospital Metropolitano", Metrorrey.HOSPITAL_METROPOLITANO, 1778, 772, 3)
+    };
+
+    private final JComboBox<String> comboLinea =
+            new JComboBox<>(new String[]{"Todas las líneas", "Línea 1", "Línea 2", "Línea 3"});
+    private final JComboBox<Estacion> comboInicio = new JComboBox<>();
+    private final JComboBox<Estacion> comboFinal = new JComboBox<>(ESTACIONES);
+    private final CampoConPista campoHora = new CampoConPista("Hora de salida (HH:mm)");
+    private final JCheckBox checkLluvia = new JCheckBox("¿Llueve?");
+    private final PanelMapa mapa = new PanelMapa();
+    private final DefaultListModel<Paso> modeloRuta = new DefaultListModel<>();
+    private final JLabel etiquetaDuracion = new JLabel();
+    private final JLabel etiquetaLlegada = new JLabel();
+    private final BotonRedondeado botonCalcular = new BotonRedondeado("Calcular");
+
+    /** Cambia cada vez que se modifica un dato, para descartar cálculos antiguos. */
+    private int version = 0;
 
     public MetrorreyGUI() {
-        super("Metrorrey · Planificador de rutas");
+        super("Metrorrey - Cálculo de trayectos");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        // Desplegables agrupados por línea
-        for (int linea = 1; linea <= 3; linea++) {
-            for (int id = 0; id < NOMBRES.length; id++) {
-                if ((int) base.datos.get(id)[0] == linea) {
-                    cbIni.addItem(new Estacion(id, NOMBRES[id], linea));
-                    cbFin.addItem(new Estacion(id, NOMBRES[id], linea));
-                }
-            }
-        }
-        cbFin.setSelectedIndex(cbFin.getItemCount() - 1);
+        JPanel contenido = new JPanel(new BorderLayout(16, 16));
+        contenido.setBackground(Color.WHITE);
+        contenido.setBorder(new EmptyBorder(18, 18, 18, 18));
+        contenido.add(crearBarraSuperior(), BorderLayout.NORTH);
+        contenido.add(mapa, BorderLayout.CENTER);
+        contenido.add(crearPanelDerecho(), BorderLayout.EAST);
+        setContentPane(contenido);
+        getRootPane().setDefaultButton(botonCalcular);
 
-        // Hora de salida (HH:mm), por defecto 12:00
-        Calendar c = Calendar.getInstance();
-        c.set(Calendar.HOUR_OF_DAY, 12);
-        c.set(Calendar.MINUTE, 0);
-        spHora.setValue(c.getTime());
-        spHora.setEditor(new JSpinner.DateEditor(spHora, "HH:mm"));
+        rellenarInicio();
+        comboLinea.setSelectedIndex(-1);
+        comboInicio.setSelectedIndex(-1);
+        comboFinal.setSelectedIndex(-1);
 
-        // Barra superior
-        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 10));
-        top.add(campo("Estación inicio", cbIni));
-        top.add(campo("Estación final", cbFin));
-        top.add(campo("Hora de salida", spHora));
-        top.add(chkLluvia);
+        comboLinea.addActionListener(e -> {
+            rellenarInicio();
+            limpiarResultado();
+        });
+        comboInicio.addActionListener(e -> limpiarResultado());
+        comboFinal.addActionListener(e -> limpiarResultado());
+        checkLluvia.addActionListener(e -> limpiarResultado());
+        campoHora.getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) { limpiarResultado(); }
+            public void removeUpdate(DocumentEvent e) { limpiarResultado(); }
+            public void changedUpdate(DocumentEvent e) { limpiarResultado(); }
+        });
+        botonCalcular.addActionListener(e -> calcular());
 
-        // Panel de resultados (derecha)
-        txtRuta.setEditable(false);
-        txtRuta.setLineWrap(true);
-        txtRuta.setWrapStyleWord(true);
-        txtRuta.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
-        txtRuta.setText("Elige las estaciones y pulsa «Calcular».");
-        lblDuracion.setFont(lblDuracion.getFont().deriveFont(Font.BOLD, 15f));
-        lblLlegada.setFont(lblLlegada.getFont().deriveFont(Font.BOLD, 15f));
-
-        JPanel resultados = new JPanel(new BorderLayout(0, 8));
-        resultados.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 0));
-        resultados.add(new JLabel("Ruta:"), BorderLayout.NORTH);
-        resultados.add(new JScrollPane(txtRuta), BorderLayout.CENTER);
-        JPanel tiempos = new JPanel(new GridLayout(2, 1, 0, 4));
-        tiempos.add(lblDuracion);
-        tiempos.add(lblLlegada);
-        resultados.add(tiempos, BorderLayout.SOUTH);
-
-        JPanel centro = new JPanel(new GridLayout(1, 2, 0, 0));
-        centro.setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
-        centro.add(mapa);
-        centro.add(resultados);
-
-        JPanel abajo = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 10));
-        abajo.add(btnCalcular);
-
-        add(top, BorderLayout.NORTH);
-        add(centro, BorderLayout.CENTER);
-        add(abajo, BorderLayout.SOUTH);
-
-        btnCalcular.addActionListener(e -> calcular());
-        setSize(1000, 600);
+        limpiarResultado();
+        setMinimumSize(new Dimension(1000, 620));
+        setSize(1200, 760);
         setLocationRelativeTo(null);
     }
 
-    static JPanel campo(String titulo, JComponent comp) {
-        JPanel p = new JPanel(new BorderLayout(0, 3));
-        JLabel l = new JLabel(titulo);
-        l.setFont(l.getFont().deriveFont(11f));
-        p.add(l, BorderLayout.NORTH);
-        p.add(comp, BorderLayout.CENTER);
-        return p;
+    private JPanel crearBarraSuperior() {
+        JPanel barra = new JPanel(new GridBagLayout());
+        barra.setOpaque(false);
+
+        prepararCombo(comboLinea, "Línea");
+        prepararCombo(comboInicio, "Estación Inicio");
+        prepararCombo(comboFinal, "Estación Final");
+        campoHora.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(Color.BLACK, 2), new EmptyBorder(4, 8, 4, 8)));
+        campoHora.setPreferredSize(new Dimension(200, 36));
+        checkLluvia.setOpaque(false);
+        checkLluvia.setHorizontalTextPosition(SwingConstants.LEFT);
+
+        GridBagConstraints c = new GridBagConstraints();
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.insets = new Insets(0, 0, 0, 16);
+        c.weightx = 1;
+        for (JComponent campo : new JComponent[]{comboLinea, comboInicio, comboFinal, campoHora}) {
+            barra.add(campo, c);
+        }
+        c.weightx = 0;
+        c.insets = new Insets(0, 0, 0, 0);
+        barra.add(checkLluvia, c);
+        return barra;
     }
 
-    LocalTime leerHora() {
-        Date d = (Date) spHora.getValue();
-        return LocalTime.ofInstant(d.toInstant(), ZoneId.systemDefault()).withSecond(0).withNano(0);
+    private void prepararCombo(JComboBox<?> combo, String pista) {
+        combo.setBackground(Color.WHITE);
+        combo.setBorder(new LineBorder(Color.BLACK, 2));
+        combo.setPreferredSize(new Dimension(200, 36));
+        combo.setMaximumRowCount(15);
+        combo.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> lista, Object valor, int indice,
+                                                          boolean seleccionado, boolean foco) {
+                super.getListCellRendererComponent(lista, valor == null ? pista : valor,
+                        indice, seleccionado, foco);
+                if (valor == null) setForeground(Color.GRAY);
+                return this;
+            }
+        });
     }
 
-    void calcular() {
-        Estacion a = (Estacion) cbIni.getSelectedItem();
-        Estacion b = (Estacion) cbFin.getSelectedItem();
-        if (a.id() == b.id()) {
-            JOptionPane.showMessageDialog(this, "La estación de inicio y la final son la misma.");
+    private JPanel crearPanelDerecho() {
+        JPanel panel = new JPanel(new BorderLayout(0, 12));
+        panel.setOpaque(false);
+        panel.setPreferredSize(new Dimension(330, 0));
+
+        JList<Paso> lista = new JList<>(modeloRuta);
+        lista.setSelectionModel(new DefaultListSelectionModel() {
+            @Override
+            public void setSelectionInterval(int a, int b) { /* la lista es solo de lectura */ }
+        });
+        lista.setCellRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> l, Object valor, int indice,
+                                                          boolean seleccionado, boolean foco) {
+                super.getListCellRendererComponent(l, valor, indice, false, false);
+                Paso paso = (Paso) valor;
+                setText(paso.texto());
+                setIcon(new Punto(paso.color()));
+                setIconTextGap(8);
+                setBorder(new EmptyBorder(2, 2, 2, 2));
+                setFont(getFont().deriveFont(paso.color() == null ? Font.ITALIC : Font.PLAIN));
+                if (paso.color() == null) setForeground(Color.DARK_GRAY);
+                return this;
+            }
+        });
+        JScrollPane scroll = new JScrollPane(lista);
+        scroll.setBorder(null);
+
+        JPanel zonaRuta = new JPanel(new BorderLayout(0, 6));
+        zonaRuta.setOpaque(false);
+        zonaRuta.add(new JLabel("Ruta:"), BorderLayout.NORTH);
+        zonaRuta.add(scroll, BorderLayout.CENTER);
+
+        JPanel tiempos = new JPanel(new GridLayout(0, 1, 0, 4));
+        tiempos.setOpaque(false);
+        tiempos.add(etiquetaDuracion);
+        tiempos.add(etiquetaLlegada);
+
+        JPanel pie = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        pie.setOpaque(false);
+        pie.add(botonCalcular);
+
+        JPanel abajo = new JPanel(new BorderLayout(0, 18));
+        abajo.setOpaque(false);
+        abajo.add(tiempos, BorderLayout.NORTH);
+        abajo.add(pie, BorderLayout.SOUTH);
+
+        panel.add(zonaRuta, BorderLayout.CENTER);
+        panel.add(abajo, BorderLayout.SOUTH);
+        return panel;
+    }
+
+    /** El desplegable "Línea" filtra las estaciones de inicio. */
+    private void rellenarInicio() {
+        Object anterior = comboInicio.getSelectedItem();
+        int linea = comboLinea.getSelectedIndex();
+        DefaultComboBoxModel<Estacion> modelo = new DefaultComboBoxModel<>();
+        for (Estacion e : ESTACIONES) {
+            if (linea <= 0 || e.esDeLinea(linea)) modelo.addElement(e);
+        }
+        modelo.setSelectedItem(null);
+        if (anterior != null && modelo.getIndexOf(anterior) >= 0) modelo.setSelectedItem(anterior);
+        comboInicio.setModel(modelo);
+    }
+
+    private void limpiarResultado() {
+        version++;
+        modeloRuta.clear();
+        etiquetaDuracion.setText("Tiempo de trayecto (Duración):");
+        etiquetaLlegada.setText("Hora de llegada:");
+        mapa.mostrar(List.of());
+        botonCalcular.setEnabled(true);
+    }
+
+    private void calcular() {
+        Estacion inicio = (Estacion) comboInicio.getSelectedItem();
+        Estacion fin = (Estacion) comboFinal.getSelectedItem();
+        if (inicio == null || fin == null) {
+            avisar("Elige la estación de inicio y la estación final.");
             return;
         }
-        LocalTime hora = leerHora();
-        boolean lluvia = chkLluvia.isSelected();
-        btnCalcular.setEnabled(false);
+        if (inicio.id() == fin.id()) {
+            avisar("El origen y el destino son los mismos.");
+            return;
+        }
+        LocalTime hora;
+        try {
+            hora = LocalTime.parse(campoHora.getText().trim(), DateTimeFormatter.ofPattern("H:mm"));
+        } catch (DateTimeParseException ex) {
+            avisar("Escribe la hora de salida con el formato HH:mm (por ejemplo, 08:30).");
+            campoHora.requestFocusInWindow();
+            return;
+        }
+        if (hora.isAfter(LocalTime.MIDNIGHT) && hora.isBefore(LocalTime.of(5, 0))) {
+            avisar("El metro está cerrado a esa hora (servicio de 05:00 a 00:00).");
+            return;
+        }
 
-        // A_estrella() hace sleep() en cada iteración: se ejecuta fuera del hilo de la interfaz
+        boolean lluvia = checkLluvia.isSelected();
+        int versionPedida = version;
+        botonCalcular.setEnabled(false);
+
+        // En segundo plano para que la ventana no se bloquee mientras se ejecuta A*
         new SwingWorker<Resultado, Void>() {
-            @Override protected Resultado doInBackground() throws Exception {
-                Metrorrey m = new Metrorrey(a.id(), b.id(), hora, lluvia);
-                ArrayList<Integer> camino = m.A_estrella();      // algoritmo de Metrorrey.java
-                double coste = 0;
-                for (int i = 1; i < camino.size(); i++) {
-                    coste += m.peso(camino.get(i - 1), camino.get(i)); // peso() de Metrorrey.java
-                }
-                return new Resultado(m, camino, coste / 100);
+            @Override
+            protected Resultado doInBackground() throws Exception {
+                Metrorrey metro = new Metrorrey(inicio.id(), fin.id(), hora, lluvia);
+                metro.trasbordo_inicio();
+                metro.trasbordo_fin();
+                List<Integer> camino = metro.A_estrella();
+                return new Resultado(camino, metro.tiempoTotal);
             }
 
-            @Override protected void done() {
+            @Override
+            protected void done() {
+                if (versionPedida != version) return; // los datos han cambiado
+                botonCalcular.setEnabled(true);
                 try {
-                    mostrar(get(), hora);
+                    Resultado r = get();
+                    if (r.camino() == null) {
+                        avisar("El origen y el destino son los mismos.");
+                    } else {
+                        mostrarResultado(r, hora);
+                    }
                 } catch (Exception ex) {
-                    JOptionPane.showMessageDialog(MetrorreyGUI.this, "Error: " + ex.getMessage());
-                } finally {
-                    btnCalcular.setEnabled(true);
+                    ex.printStackTrace();
+                    avisar("No se ha podido calcular la ruta: " + ex.getMessage());
                 }
             }
         }.execute();
     }
 
-    void mostrar(Resultado r, LocalTime hora) {
-        Metrorrey m = r.m();
-        StringBuilder sb = new StringBuilder();
-        int n = 1, previa = -1;
-        for (int i = 0; i < r.camino().size(); i++) {
-            int id = r.camino().get(i);
-            int linea = (int) m.datos.get(id)[0];
-            if (i > 0 && linea != previa) {
-                double w = m.hora(linea, hora);
-                String espera = (w == Math.floor(w)) ? String.valueOf((int) w) : String.valueOf(w);
-                sb.append("      » Transbordo a Línea ").append(linea)
-                  .append(" (espera ~").append(espera).append(" min)\n");
-            } else {
-                sb.append(n++).append(". ").append(NOMBRES[id]).append("  (L").append(linea).append(")\n");
+    private void mostrarResultado(Resultado r, LocalTime salida) {
+        modeloRuta.clear();
+        Estacion anterior = null;
+        int lineaAnterior = 0;
+        List<Point> puntos = new ArrayList<>();
+        for (int id : r.camino()) {
+            Estacion e = buscar(id);
+            int linea = lineaDe(id);
+            if (lineaAnterior != 0 && linea != lineaAnterior) {
+                modeloRuta.addElement(new Paso(
+                        "Transbordo: Línea " + lineaAnterior + " → Línea " + linea, null));
             }
-            previa = linea;
+            modeloRuta.addElement(paso(e, linea));
+            if (e != anterior) puntos.add(new Point(e.x(), e.y()));
+            anterior = e;
+            lineaAnterior = linea;
         }
-        if (hora.isAfter(LocalTime.MIDNIGHT) && hora.isBefore(LocalTime.of(5, 0))) {
-            sb.append("\n⚠ A esa hora el metro está cerrado (05:00-00:00); el tiempo es orientativo.");
-        }
-        long min = Math.round(r.minutos());
-        txtRuta.setText(sb.toString());
-        txtRuta.setCaretPosition(0);
-        lblDuracion.setText("Tiempo de trayecto (Duración): " + min + " min");
-        lblLlegada.setText("Hora de llegada: " + hora.plusMinutes(min).format(HHMM)
-                + "   (salida " + hora.format(HHMM) + ")");
-        mapa.setRuta(r.camino());
+
+        long segundos = Math.round(r.minutos() * 60);
+        String duracion = (segundos / 60) + " min" + (segundos % 60 == 0 ? "" : " " + (segundos % 60) + " s");
+        etiquetaDuracion.setText("Tiempo de trayecto (Duración): " + duracion);
+        etiquetaLlegada.setText("Hora de llegada: "
+                + salida.plusSeconds(segundos).format(DateTimeFormatter.ofPattern("HH:mm")));
+        mapa.mostrar(puntos);
     }
 
-    /** Dibuja la red con las coordenadas de Metrorrey.datos y resalta la ruta. */
-    class MapaPanel extends JPanel {
-        List<Integer> ruta = List.of();
+    private static Paso paso(Estacion e, int linea) {
+        return new Paso(e.nombre() + "  (L" + linea + ")", COLOR_LINEA[linea]);
+    }
 
-        MapaPanel() {
-            setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 2, true));
-            setBackground(Color.WHITE);
+    /** Traduce los andenes internos (11/38, 13/40, 30/39) a la estación que ve el usuario. */
+    private static Estacion buscar(int id) {
+        int visible = switch (id) {
+            case Metrorrey.CUAUHTEMOC_1, Metrorrey.CUAUHTEMOC_2 -> Metrorrey.CUAUHTEMOC;
+            case Metrorrey.FELIX_U_GOMEZ_1, Metrorrey.FELIX_U_GOMEZ_3 -> Metrorrey.FELIX_U_GOMEZ;
+            case Metrorrey.GRAL_I_ZARAGOZA_2, Metrorrey.GRAL_I_ZARAGOZA_3 -> Metrorrey.GRAL_I_ZARAGOZA;
+            default -> id;
+        };
+        for (Estacion e : ESTACIONES) if (e.id() == visible) return e;
+        throw new IllegalArgumentException("Estación desconocida: " + id);
+    }
+
+    private static int lineaDe(int id) {
+        return switch (id) {
+            case Metrorrey.CUAUHTEMOC_1, Metrorrey.FELIX_U_GOMEZ_1 -> 1;
+            case Metrorrey.CUAUHTEMOC_2, Metrorrey.GRAL_I_ZARAGOZA_2 -> 2;
+            case Metrorrey.FELIX_U_GOMEZ_3, Metrorrey.GRAL_I_ZARAGOZA_3 -> 3;
+            default -> buscar(id).lineas()[0];
+        };
+    }
+
+    private void avisar(String mensaje) {
+        JOptionPane.showMessageDialog(this, mensaje, "Metrorrey", JOptionPane.WARNING_MESSAGE);
+    }
+
+    /** Recuadro redondeado con el plano y la ruta dibujada encima. */
+    private static class PanelMapa extends JPanel {
+        // Zona del plano que se muestra (referida a un ancho de 2400 px)
+        private static final Rectangle ZONA = new Rectangle(645, 250, 1465, 1220);
+        private static final Color FONDO = new Color(0xEBE7DD);
+        private BufferedImage plano;
+        private List<Point> ruta = List.of();
+
+        PanelMapa() {
+            setOpaque(false);
+            File archivo = new File("MapaMetroMonterrey.png");
+            try {
+                BufferedImage original = ImageIO.read(archivo);
+                if (original != null) {
+                    double k = original.getWidth() / 2400.0;
+                    plano = original.getSubimage((int) (ZONA.x * k), (int) (ZONA.y * k),
+                            (int) (ZONA.width * k), (int) (ZONA.height * k));
+                    // Tapa los trozos del logotipo y de la flecha del norte que entran en el recorte
+                    Graphics2D g = plano.createGraphics();
+                    g.scale(k, k);
+                    g.translate(-ZONA.x, -ZONA.y);
+                    g.setColor(FONDO);
+                    g.fillRect(1960, 250, 150, 200);
+                    g.fillRect(645, 1240, 55, 180);
+                    g.dispose();
+                }
+            } catch (IOException ex) {
+                System.err.println("No se encuentra el plano: " + archivo.getAbsolutePath());
+            }
         }
 
-        void setRuta(List<Integer> r) { ruta = r; repaint(); }
+        void mostrar(List<Point> nuevaRuta) {
+            ruta = nuevaRuta;
+            repaint();
+        }
 
-        @Override protected void paintComponent(Graphics g0) {
-            super.paintComponent(g0);
-            Graphics2D g = (Graphics2D) g0;
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            int N = NOMBRES.length;
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            Shape marco = new RoundRectangle2D.Double(1, 1, getWidth() - 3, getHeight() - 3, 90, 90);
+            g2.setColor(FONDO);
+            g2.fill(marco);
 
-            double minLo = 1e9, maxLo = -1e9, minLa = 1e9, maxLa = -1e9;
-            for (int i = 0; i < N; i++) {
-                double la = base.datos.get(i)[2], lo = base.datos.get(i)[3];
-                minLo = Math.min(minLo, lo); maxLo = Math.max(maxLo, lo);
-                minLa = Math.min(minLa, la); maxLa = Math.max(maxLa, la);
+            double escala = Math.min((getWidth() - 20.0) / ZONA.width, (getHeight() - 20.0) / ZONA.height);
+            double dx = (getWidth() - ZONA.width * escala) / 2;
+            double dy = (getHeight() - ZONA.height * escala) / 2;
+
+            Graphics2D m = (Graphics2D) g2.create();
+            m.clip(marco);
+            m.translate(dx, dy);
+            m.scale(escala, escala);
+            if (plano != null) {
+                m.drawImage(plano, 0, 0, ZONA.width, ZONA.height, null);
+            } else {
+                m.setColor(Color.DARK_GRAY);
+                m.setFont(m.getFont().deriveFont(36f));
+                m.drawString("Falta el archivo MapaMetroMonterrey.png", 350, 80);
             }
-            double k = Math.cos(Math.toRadians(25.72));
-            double w = getWidth() - 100, h = getHeight() - 60;
-            double s = Math.min(w / ((maxLo - minLo) * k), h / (maxLa - minLa));
-            Point2D.Double[] p = new Point2D.Double[N];
-            for (int i = 0; i < N; i++) {
-                p[i] = new Point2D.Double(
-                    30 + (base.datos.get(i)[3] - minLo) * k * s,
-                    30 + (maxLa - base.datos.get(i)[2]) * s);
-            }
+            m.translate(-ZONA.x, -ZONA.y);
+            dibujarRuta(m);
+            m.dispose();
 
-            Set<String> enRuta = new HashSet<>();
-            for (int i = 1; i < ruta.size(); i++) {
-                int a = ruta.get(i - 1), b = ruta.get(i);
-                enRuta.add(Math.min(a, b) + "-" + Math.max(a, b));
-            }
+            g2.setColor(Color.BLACK);
+            g2.setStroke(new BasicStroke(2));
+            g2.draw(marco);
+            g2.dispose();
+        }
 
-            for (int a = 0; a < N; a++) {
-                for (int b = a + 1; b < N; b++) {
-                    if (Metrorrey.tabla_tiempos[a][b] <= 0) continue;
-                    int la = (int) base.datos.get(a)[0], lb = (int) base.datos.get(b)[0];
-                    Color col = (la == lb) ? COLOR_LINEA[la] : Color.GRAY;
-                    boolean on = enRuta.contains(a + "-" + b);
-                    if (on) {
-                        g.setColor(new Color(0, 0, 0, 70));
-                        g.setStroke(new BasicStroke(10, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                        g.drawLine((int) p[a].x, (int) p[a].y, (int) p[b].x, (int) p[b].y);
-                    }
-                    if (!ruta.isEmpty() && !on) col = new Color(col.getRed(), col.getGreen(), col.getBlue(), 90);
-                    g.setColor(col);
-                    g.setStroke(new BasicStroke(on ? 5 : 3, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                    g.drawLine((int) p[a].x, (int) p[a].y, (int) p[b].x, (int) p[b].y);
+        private void dibujarRuta(Graphics2D g) {
+            if (ruta.isEmpty()) return;
+            Path2D trazo = new Path2D.Double();
+            trazo.moveTo(ruta.get(0).x, ruta.get(0).y);
+            for (Point p : ruta) trazo.lineTo(p.x, p.y);
+
+            g.setStroke(new BasicStroke(26, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.setColor(Color.WHITE);
+            g.draw(trazo);
+            g.setStroke(new BasicStroke(16, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.setColor(new Color(0x1F4FD8));
+            g.draw(trazo);
+
+            for (int i = 0; i < ruta.size(); i++) {
+                Point p = ruta.get(i);
+                boolean extremo = i == 0 || i == ruta.size() - 1;
+                int radio = extremo ? 27 : 13;
+                g.setColor(i == 0 ? new Color(0x0A8F3C)
+                        : i == ruta.size() - 1 ? new Color(0xD0021B) : new Color(0x1F4FD8));
+                g.fillOval(p.x - radio, p.y - radio, 2 * radio, 2 * radio);
+                g.setColor(Color.WHITE);
+                g.setStroke(new BasicStroke(6));
+                g.drawOval(p.x - radio, p.y - radio, 2 * radio, 2 * radio);
+                if (extremo) {
+                    String letra = i == 0 ? "A" : "B";
+                    g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 32));
+                    FontMetrics fm = g.getFontMetrics();
+                    g.drawString(letra, p.x - fm.stringWidth(letra) / 2, p.y + 12);
                 }
             }
+        }
+    }
 
-            Set<Integer> enRutaNodos = new HashSet<>(ruta);
-            g.setStroke(new BasicStroke(2.5f));
-            for (int i = 0; i < N; i++) {
-                int r = enRutaNodos.contains(i) ? 6 : 4;
-                g.setColor(Color.WHITE);
-                g.fillOval((int) p[i].x - r, (int) p[i].y - r, 2 * r, 2 * r);
-                g.setColor(COLOR_LINEA[(int) base.datos.get(i)[0]]);
-                g.drawOval((int) p[i].x - r, (int) p[i].y - r, 2 * r, 2 * r);
-            }
+    /** Campo de texto que muestra una pista mientras está vacío. */
+    private static class CampoConPista extends JTextField {
+        private final String pista;
 
-            g.setFont(g.getFont().deriveFont(11f));
-            g.setColor(Color.BLACK);
-            for (int n = 0; n < ruta.size(); n++) {
-                int i = ruta.get(n);
-                if (n > 0 && NOMBRES[i].equals(NOMBRES[ruta.get(n - 1)])) continue;
-                boolean derecha = p[i].x < getWidth() * 0.6;
-                int ancho = g.getFontMetrics().stringWidth(NOMBRES[i]);
-                g.drawString(NOMBRES[i], (int) (derecha ? p[i].x + 10 : p[i].x - 10 - ancho), (int) p[i].y + 4);
+        CampoConPista(String pista) {
+            this.pista = pista;
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            if (getText().isEmpty()) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
+                        RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                g2.setColor(Color.GRAY);
+                FontMetrics fm = g2.getFontMetrics();
+                g2.drawString(pista, getInsets().left,
+                        (getHeight() - fm.getHeight()) / 2 + fm.getAscent());
+                g2.dispose();
             }
         }
+    }
+
+    private static class BotonRedondeado extends JButton {
+        BotonRedondeado(String texto) {
+            super(texto);
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setFocusPainted(false);
+            setPreferredSize(new Dimension(150, 50));
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(getModel().isPressed() ? new Color(0xD0D0D0)
+                    : getModel().isRollover() ? new Color(0xEEEEEE) : Color.WHITE);
+            g2.fillRoundRect(1, 1, getWidth() - 3, getHeight() - 3, 26, 26);
+            g2.setColor(Color.BLACK);
+            g2.setStroke(new BasicStroke(2));
+            g2.drawRoundRect(1, 1, getWidth() - 3, getHeight() - 3, 26, 26);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    /** Círculo del color de la línea; sin color dibuja un hueco (transbordo). */
+    private record Punto(Color color) implements Icon {
+        public void paintIcon(Component c, Graphics g, int x, int y) {
+            if (color == null) return;
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(color);
+            g2.fillOval(x, y, 12, 12);
+            g2.dispose();
+        }
+
+        public int getIconWidth() { return 12; }
+
+        public int getIconHeight() { return 12; }
     }
 
     public static void main(String[] args) {
-        try { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()); } catch (Exception ignored) {}
-        SwingUtilities.invokeLater(() -> new MetrorreyGUI().setVisible(true));
+        SwingUtilities.invokeLater(() -> {
+            try {
+                UIManager.put("swing.boldMetal", false);
+                UIManager.setLookAndFeel(new MetalLookAndFeel());
+            } catch (UnsupportedLookAndFeelException ignored) {
+                // se usa el aspecto por defecto
+            }
+            MetrorreyGUI ventana = new MetrorreyGUI();
+            ventana.setVisible(true);
+            ventana.botonCalcular.requestFocusInWindow();
+        });
     }
 }
