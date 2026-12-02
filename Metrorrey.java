@@ -345,7 +345,6 @@ public class Metrorrey {
                     }
                 }
             }
-
         }
         tiempoTotal = D[v] / 100 + hora(datos.get(eInicial)[0], hActual);
         ArrayList<Integer> res = new ArrayList<>();
@@ -360,6 +359,9 @@ public class Metrorrey {
         return res;
     }
 
+    /* Dejamos el main que hemos utilizado para hacer las pruebas. También teníamos mensajes y métodos dentro de A* para corregir
+    pero los quitamos por si acaso para que no produjesen errores
+    
     public static void main(String[] args) {
         LocalTime date = LocalTime.of(12, 0);
         Metrorrey prueba = new Metrorrey(NINOS_HEROES, FELIX_U_GOMEZ, date, true);
@@ -375,5 +377,5 @@ public class Metrorrey {
             System.out.println("Tiempo total: " + prueba.tiempoTotal + " min");
         }
     }
-
+     */
 }
