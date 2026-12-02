@@ -1,5 +1,4 @@
 
-import static java.lang.Thread.sleep;
 import java.time.LocalTime;
 import java.util.*;
 
@@ -226,10 +225,10 @@ public class Metrorrey {
                     eInicial = 39;
                     break;
                 } else if (datos.get(eFinal)[0] != 2) {
-                    eInicial = 30;
+                    eInicial = 39;
                     break;
                 } else {
-                    eInicial = 39;
+                    eInicial = 30;
                     break;
                 }
         }
@@ -326,7 +325,7 @@ public class Metrorrey {
         return dist * 80;
     }
 
-    public ArrayList<Integer> A_estrella() throws InterruptedException {
+    public ArrayList<Integer> A_estrella() {
         if (eInicial == eFinal) {
             System.out.println("El origen y el destino son los mismos");
             return null;
@@ -353,13 +352,11 @@ public class Metrorrey {
                     v = i;
                 }
             }
-            sleep(10);
             cerrados[v] = true;
             abiertos[v] = false;
             if (v == eFinal) {
                 llegado = true;
             } else {
-                System.out.println(v);
                 for (int i = 0; i < 41; i++) {
                     if (tabla_tiempos[v][i] > 0 && cerrados[i] == false) {
 
@@ -368,7 +365,6 @@ public class Metrorrey {
                             D[i] = peso_vecino;
                             P[i] = v;
                             abiertos[i] = true;
-                            System.out.println(" vertice: " + i + " g: " + D[i]);
                         }
                     }
                 }
@@ -388,7 +384,7 @@ public class Metrorrey {
         return res;
     }
 
-    public static void main(String[] args) throws InterruptedException {
+    public static void main(String[] args) {
         LocalTime date = LocalTime.of(12, 0);
         Metrorrey prueba = new Metrorrey(CUAUHTEMOC, METALURGICOS, date, true);
         prueba.trasbordo_inicio();
