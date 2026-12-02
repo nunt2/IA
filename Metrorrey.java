@@ -234,51 +234,26 @@ public class Metrorrey {
         }
     }
 
-    public void trasbordo_fin() {
+    public boolean trasbordo_fin(int estacion) {
+        boolean res = false;
         switch (eFinal) {
             case 41:
-                if (eInicial == 42) {
-                    eFinal = 11;
-                    break;
-                } else if (eInicial == 43) {
-                    eFinal = 38;
-                    break;
-                } else if (datos.get(eInicial)[0] == 1) {
-                    eFinal = 11;
-                    break;
-                } else {
-                    eFinal = 38;
-                    break;
+                if (estacion == 11 || estacion == 38) {
+                    res = true;
                 }
+                break;
             case 42:
-                if (eInicial == 41) {
-                    eFinal = 13;
-                    break;
-                } else if (eInicial == 43) {
-                    eFinal = 40;
-                    break;
-                } else if (datos.get(eInicial)[0] == 1) {
-                    eFinal = 13;
-                    break;
-                } else {
-                    eFinal = 40;
-                    break;
+                if (estacion == 13 || estacion == 40) {
+                    res = true;
                 }
+                break;
             case 43:
-                if (eInicial == 41) {
-                    eFinal = 30;
-                    break;
-                } else if (eInicial == 42) {
-                    eFinal = 39;
-                    break;
-                } else if (datos.get(eInicial)[0] == 2) {
-                    eFinal = 30;
-                    break;
-                } else {
-                    eFinal = 39;
-                    break;
+                if (estacion == 30 || estacion == 39) {
+                    res = true;
                 }
+                break;
         }
+        return res;
     }
 
     public double peso(int estacionBase, int estacionDestino) {
@@ -330,6 +305,7 @@ public class Metrorrey {
             System.out.println("El origen y el destino son los mismos");
             return null;
         }
+        trasbordo_inicio();
         double[] D = new double[41];
         Arrays.fill(D, Double.MAX_VALUE);
         D[eInicial] = 0;
@@ -354,7 +330,7 @@ public class Metrorrey {
             }
             cerrados[v] = true;
             abiertos[v] = false;
-            if (v == eFinal) {
+            if (v == eFinal || trasbordo_fin(v)) {
                 llegado = true;
             } else {
                 for (int i = 0; i < 41; i++) {
@@ -371,7 +347,7 @@ public class Metrorrey {
             }
 
         }
-        tiempoTotal = D[eFinal] / 100 + hora(datos.get(eInicial)[0], hActual);
+        tiempoTotal = D[v] / 100 + hora(datos.get(eInicial)[0], hActual);
         ArrayList<Integer> res = new ArrayList<>();
         boolean sigue = true;
         while (sigue) {
@@ -386,9 +362,7 @@ public class Metrorrey {
 
     public static void main(String[] args) {
         LocalTime date = LocalTime.of(12, 0);
-        Metrorrey prueba = new Metrorrey(CUAUHTEMOC, METALURGICOS, date, true);
-        prueba.trasbordo_inicio();
-        prueba.trasbordo_fin();
+        Metrorrey prueba = new Metrorrey(NINOS_HEROES, FELIX_U_GOMEZ, date, true);
         ArrayList<Integer> camino = prueba.A_estrella();
         if (camino != null) {
             Iterator<Integer> it = camino.iterator();

@@ -1,10 +1,4 @@
-import javax.imageio.ImageIO;
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.border.LineBorder;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
-import javax.swing.plaf.metal.MetalLookAndFeel;
+
 import java.awt.*;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
@@ -16,14 +10,32 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.List;
+import javax.imageio.ImageIO;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.LineBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.plaf.metal.MetalLookAndFeel;
 
-/** Interfaz gráfica para Metrorrey. El cálculo de la ruta lo hace Metrorrey.A_estrella(). */
+/**
+ * Interfaz gráfica para Metrorrey. El cálculo de la ruta lo hace
+ * Metrorrey.A_estrella().
+ */
 public class MetrorreyGUI extends JFrame {
 
-    /** Estación que se puede elegir. x, y = posición en el plano (referido a un ancho de 2400 px). */
+    /**
+     * Estación que se puede elegir. x, y = posición en el plano (referido a un
+     * ancho de 2400 px).
+     */
     private record Estacion(String nombre, int id, int x, int y, int... lineas) {
+
         boolean esDeLinea(int linea) {
-            for (int l : lineas) if (l == linea) return true;
+            for (int l : lineas) {
+                if (l == linea) {
+                    return true;
+                }
+            }
             return false;
         }
 
@@ -33,60 +45,66 @@ public class MetrorreyGUI extends JFrame {
         }
     }
 
-    /** Fila de la lista de la ruta. color == null indica un transbordo. */
-    private record Paso(String texto, Color color) { }
+    /**
+     * Fila de la lista de la ruta. color == null indica un transbordo.
+     */
+    private record Paso(String texto, Color color) {
 
-    private record Resultado(List<Integer> camino, double minutos) { }
+    }
+
+    private record Resultado(List<Integer> camino, double minutos) {
+
+    }
 
     private static final Color[] COLOR_LINEA = {
-            Color.GRAY, new Color(0xF9B233), new Color(0x66B65C), new Color(0xE8521B)};
+        Color.GRAY, new Color(0xF9B233), new Color(0x66B65C), new Color(0xE8521B)};
 
     private static final Estacion[] ESTACIONES = {
-            // Línea 1
-            new Estacion("Talleres", Metrorrey.TALLERES, 714, 468, 1),
-            new Estacion("San Bernabé", Metrorrey.SAN_BERNABE, 785, 527, 1),
-            new Estacion("Unidad Modelo", Metrorrey.UNIDAD_MODELO, 854, 577, 1),
-            new Estacion("Aztlán", Metrorrey.AZTLAN, 917, 628, 1),
-            new Estacion("Penitenciaría", Metrorrey.PENITENCIARIA, 1040, 708, 1),
-            new Estacion("Alfonso Reyes", Metrorrey.ALFONSO_REYES, 1040, 781, 1),
-            new Estacion("Mitras", Metrorrey.MITRAS, 1040, 856, 1),
-            new Estacion("Simón Bolívar", Metrorrey.SIMON_BOLIVAR, 1040, 946, 1),
-            new Estacion("Hospital", Metrorrey.HOSPITAL, 1040, 1037, 1),
-            new Estacion("Edison", Metrorrey.EDISON, 1120, 1041, 1),
-            new Estacion("Central", Metrorrey.CENTRAL, 1209, 1045, 1),
-            new Estacion("Cuauhtémoc", Metrorrey.CUAUHTEMOC, 1297, 1056, 1, 2),
-            new Estacion("Del Golfo", Metrorrey.DEL_GOLFO, 1409, 1084, 1),
-            new Estacion("Félix U. Gómez", Metrorrey.FELIX_U_GOMEZ, 1523, 1108, 1, 3),
-            new Estacion("Parque Fundidora", Metrorrey.PARQUE_FUNDIDORA, 1632, 1156, 1),
-            new Estacion("Y Griega", Metrorrey.Y_GRIEGA, 1739, 1192, 1),
-            new Estacion("Eloy Cavazos", Metrorrey.ELOY_CAVAZOS, 1853, 1202, 1),
-            new Estacion("Lerdo de Tejada", Metrorrey.LERDO_DE_TEJEDA, 1950, 1214, 1),
-            new Estacion("Exposición", Metrorrey.EXPOSICION, 2043, 1214, 1),
-            // Línea 2
-            new Estacion("Sendero", Metrorrey.SENDERO, 1517, 298, 2),
-            new Estacion("Santiago Tapia", Metrorrey.SANTIAGO_TAPIA, 1508, 375, 2),
-            new Estacion("San Nicolás", Metrorrey.SAN_NICOLAS, 1477, 462, 2),
-            new Estacion("Anáhuac", Metrorrey.ANAHUAC, 1437, 582, 2),
-            new Estacion("Universidad", Metrorrey.UNIVERSIDAD, 1400, 667, 2),
-            new Estacion("Niños Héroes", Metrorrey.NINOS_HEROES, 1368, 768, 2),
-            new Estacion("Regina", Metrorrey.REGINA, 1338, 860, 2),
-            new Estacion("General Anaya", Metrorrey.GRAL_ANAYA, 1314, 953, 2),
-            new Estacion("Alameda", Metrorrey.ALAMEDA, 1292, 1151, 2),
-            new Estacion("Fundadores", Metrorrey.FUNDADORES, 1277, 1236, 2),
-            new Estacion("Padre Mier", Metrorrey.PADRE_MIER, 1308, 1303, 2),
-            new Estacion("General I. Zaragoza", Metrorrey.GRAL_I_ZARAGOZA, 1380, 1304, 2, 3),
-            // Línea 3
-            new Estacion("Santa Lucía", Metrorrey.SANTA_LUCIA, 1459, 1263, 3),
-            new Estacion("Col. Obrera", Metrorrey.COL_OBRERA, 1488, 1194, 3),
-            new Estacion("Metalúrgicos", Metrorrey.METALURGICOS, 1538, 1016, 3),
-            new Estacion("Col. Moderna", Metrorrey.COL_MODERNA, 1564, 938, 3),
-            new Estacion("Ruiz Cortines", Metrorrey.RUIZ_CORTINES, 1645, 874, 3),
-            new Estacion("Los Ángeles", Metrorrey.LOS_ANGELES, 1714, 822, 3),
-            new Estacion("Hospital Metropolitano", Metrorrey.HOSPITAL_METROPOLITANO, 1778, 772, 3)
+        // Línea 1
+        new Estacion("Talleres", Metrorrey.TALLERES, 714, 468, 1),
+        new Estacion("San Bernabé", Metrorrey.SAN_BERNABE, 785, 527, 1),
+        new Estacion("Unidad Modelo", Metrorrey.UNIDAD_MODELO, 854, 577, 1),
+        new Estacion("Aztlán", Metrorrey.AZTLAN, 917, 628, 1),
+        new Estacion("Penitenciaría", Metrorrey.PENITENCIARIA, 1040, 708, 1),
+        new Estacion("Alfonso Reyes", Metrorrey.ALFONSO_REYES, 1040, 781, 1),
+        new Estacion("Mitras", Metrorrey.MITRAS, 1040, 856, 1),
+        new Estacion("Simón Bolívar", Metrorrey.SIMON_BOLIVAR, 1040, 946, 1),
+        new Estacion("Hospital", Metrorrey.HOSPITAL, 1040, 1037, 1),
+        new Estacion("Edison", Metrorrey.EDISON, 1120, 1041, 1),
+        new Estacion("Central", Metrorrey.CENTRAL, 1209, 1045, 1),
+        new Estacion("Cuauhtémoc", Metrorrey.CUAUHTEMOC, 1297, 1056, 1, 2),
+        new Estacion("Del Golfo", Metrorrey.DEL_GOLFO, 1409, 1084, 1),
+        new Estacion("Félix U. Gómez", Metrorrey.FELIX_U_GOMEZ, 1523, 1108, 1, 3),
+        new Estacion("Parque Fundidora", Metrorrey.PARQUE_FUNDIDORA, 1632, 1156, 1),
+        new Estacion("Y Griega", Metrorrey.Y_GRIEGA, 1739, 1192, 1),
+        new Estacion("Eloy Cavazos", Metrorrey.ELOY_CAVAZOS, 1853, 1202, 1),
+        new Estacion("Lerdo de Tejada", Metrorrey.LERDO_DE_TEJEDA, 1950, 1214, 1),
+        new Estacion("Exposición", Metrorrey.EXPOSICION, 2043, 1214, 1),
+        // Línea 2
+        new Estacion("Sendero", Metrorrey.SENDERO, 1517, 298, 2),
+        new Estacion("Santiago Tapia", Metrorrey.SANTIAGO_TAPIA, 1508, 375, 2),
+        new Estacion("San Nicolás", Metrorrey.SAN_NICOLAS, 1477, 462, 2),
+        new Estacion("Anáhuac", Metrorrey.ANAHUAC, 1437, 582, 2),
+        new Estacion("Universidad", Metrorrey.UNIVERSIDAD, 1400, 667, 2),
+        new Estacion("Niños Héroes", Metrorrey.NINOS_HEROES, 1368, 768, 2),
+        new Estacion("Regina", Metrorrey.REGINA, 1338, 860, 2),
+        new Estacion("General Anaya", Metrorrey.GRAL_ANAYA, 1314, 953, 2),
+        new Estacion("Alameda", Metrorrey.ALAMEDA, 1292, 1151, 2),
+        new Estacion("Fundadores", Metrorrey.FUNDADORES, 1277, 1236, 2),
+        new Estacion("Padre Mier", Metrorrey.PADRE_MIER, 1308, 1303, 2),
+        new Estacion("General I. Zaragoza", Metrorrey.GRAL_I_ZARAGOZA, 1380, 1304, 2, 3),
+        // Línea 3
+        new Estacion("Santa Lucía", Metrorrey.SANTA_LUCIA, 1459, 1263, 3),
+        new Estacion("Col. Obrera", Metrorrey.COL_OBRERA, 1488, 1194, 3),
+        new Estacion("Metalúrgicos", Metrorrey.METALURGICOS, 1538, 1016, 3),
+        new Estacion("Col. Moderna", Metrorrey.COL_MODERNA, 1564, 938, 3),
+        new Estacion("Ruiz Cortines", Metrorrey.RUIZ_CORTINES, 1645, 874, 3),
+        new Estacion("Los Ángeles", Metrorrey.LOS_ANGELES, 1714, 822, 3),
+        new Estacion("Hospital Metropolitano", Metrorrey.HOSPITAL_METROPOLITANO, 1778, 772, 3)
     };
 
-    private final JComboBox<String> comboLinea =
-            new JComboBox<>(new String[]{"Todas las líneas", "Línea 1", "Línea 2", "Línea 3"});
+    private final JComboBox<String> comboLinea
+            = new JComboBox<>(new String[]{"Todas las líneas", "Línea 1", "Línea 2", "Línea 3"});
     private final JComboBox<Estacion> comboInicio = new JComboBox<>();
     private final JComboBox<Estacion> comboFinal = new JComboBox<>();
     private final CampoConPista campoHora = new CampoConPista("Hora de salida (HH:mm)");
@@ -97,7 +115,10 @@ public class MetrorreyGUI extends JFrame {
     private final JLabel etiquetaLlegada = new JLabel();
     private final BotonRedondeado botonCalcular = new BotonRedondeado("Calcular");
 
-    /** Cambia cada vez que se modifica un dato, para descartar cálculos antiguos. */
+    /**
+     * Cambia cada vez que se modifica un dato, para descartar cálculos
+     * antiguos.
+     */
     private int version = 0;
 
     public MetrorreyGUI() {
@@ -126,9 +147,17 @@ public class MetrorreyGUI extends JFrame {
         comboFinal.addActionListener(e -> limpiarResultado());
         checkLluvia.addActionListener(e -> limpiarResultado());
         campoHora.getDocument().addDocumentListener(new DocumentListener() {
-            public void insertUpdate(DocumentEvent e) { limpiarResultado(); }
-            public void removeUpdate(DocumentEvent e) { limpiarResultado(); }
-            public void changedUpdate(DocumentEvent e) { limpiarResultado(); }
+            public void insertUpdate(DocumentEvent e) {
+                limpiarResultado();
+            }
+
+            public void removeUpdate(DocumentEvent e) {
+                limpiarResultado();
+            }
+
+            public void changedUpdate(DocumentEvent e) {
+                limpiarResultado();
+            }
         });
         botonCalcular.addActionListener(e -> calcular());
 
@@ -172,10 +201,12 @@ public class MetrorreyGUI extends JFrame {
         combo.setRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> lista, Object valor, int indice,
-                                                          boolean seleccionado, boolean foco) {
+                    boolean seleccionado, boolean foco) {
                 super.getListCellRendererComponent(lista, valor == null ? pista : valor,
                         indice, seleccionado, foco);
-                if (valor == null) setForeground(Color.GRAY);
+                if (valor == null) {
+                    setForeground(Color.GRAY);
+                }
                 return this;
             }
         });
@@ -189,12 +220,13 @@ public class MetrorreyGUI extends JFrame {
         JList<Paso> lista = new JList<>(modeloRuta);
         lista.setSelectionModel(new DefaultListSelectionModel() {
             @Override
-            public void setSelectionInterval(int a, int b) { /* la lista es solo de lectura */ }
+            public void setSelectionInterval(int a, int b) {
+                /* la lista es solo de lectura */ }
         });
         lista.setCellRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> l, Object valor, int indice,
-                                                          boolean seleccionado, boolean foco) {
+                    boolean seleccionado, boolean foco) {
                 super.getListCellRendererComponent(l, valor, indice, false, false);
                 Paso paso = (Paso) valor;
                 setText(paso.texto());
@@ -202,7 +234,9 @@ public class MetrorreyGUI extends JFrame {
                 setIconTextGap(8);
                 setBorder(new EmptyBorder(2, 2, 2, 2));
                 setFont(getFont().deriveFont(paso.color() == null ? Font.ITALIC : Font.PLAIN));
-                if (paso.color() == null) setForeground(Color.DARK_GRAY);
+                if (paso.color() == null) {
+                    setForeground(Color.DARK_GRAY);
+                }
                 return this;
             }
         });
@@ -233,7 +267,10 @@ public class MetrorreyGUI extends JFrame {
         return panel;
     }
 
-    /** El desplegable "Línea" filtra las listas de inicio y final, sin borrar lo ya elegido. */
+    /**
+     * El desplegable "Línea" filtra las listas de inicio y final, sin borrar lo
+     * ya elegido.
+     */
     private void filtrarEstaciones() {
         int linea = comboLinea.getSelectedIndex();
         filtrar(comboInicio, linea);
@@ -244,7 +281,9 @@ public class MetrorreyGUI extends JFrame {
         Estacion elegida = (Estacion) combo.getSelectedItem();
         DefaultComboBoxModel<Estacion> modelo = new DefaultComboBoxModel<>();
         for (Estacion e : ESTACIONES) {
-            if (linea <= 0 || e.esDeLinea(linea) || e == elegida) modelo.addElement(e);
+            if (linea <= 0 || e.esDeLinea(linea) || e == elegida) {
+                modelo.addElement(e);
+            }
         }
         modelo.setSelectedItem(elegida);
         combo.setModel(modelo);
@@ -292,16 +331,16 @@ public class MetrorreyGUI extends JFrame {
             @Override
             protected Resultado doInBackground() throws Exception {
                 Metrorrey metro = new Metrorrey(inicio.id(), fin.id(), hora, lluvia);
-                metro.trasbordo_inicio();
-                metro.trasbordo_fin();
                 List<Integer> camino = metro.A_estrella();
                 return new Resultado(camino, metro.tiempoTotal);
             }
 
             @Override
             protected void done() {
-                if (versionPedida != version) return; // los datos han cambiado
-                botonCalcular.setEnabled(true);
+                if (versionPedida != version) {
+                    return; // los datos han cambiado
+
+                                }botonCalcular.setEnabled(true);
                 try {
                     Resultado r = get();
                     if (r.camino() == null) {
@@ -330,7 +369,9 @@ public class MetrorreyGUI extends JFrame {
                         "Transbordo: Línea " + lineaAnterior + " → Línea " + linea, null));
             }
             modeloRuta.addElement(paso(e, linea));
-            if (e != anterior) puntos.add(new Point(e.x(), e.y()));
+            if (e != anterior) {
+                puntos.add(new Point(e.x(), e.y()));
+            }
             anterior = e;
             lineaAnterior = linea;
         }
@@ -347,24 +388,39 @@ public class MetrorreyGUI extends JFrame {
         return new Paso(e.nombre() + "  (L" + linea + ")", COLOR_LINEA[linea]);
     }
 
-    /** Traduce los andenes internos (11/38, 13/40, 30/39) a la estación que ve el usuario. */
+    /**
+     * Traduce los andenes internos (11/38, 13/40, 30/39) a la estación que ve
+     * el usuario.
+     */
     private static Estacion buscar(int id) {
         int visible = switch (id) {
-            case Metrorrey.CUAUHTEMOC_1, Metrorrey.CUAUHTEMOC_2 -> Metrorrey.CUAUHTEMOC;
-            case Metrorrey.FELIX_U_GOMEZ_1, Metrorrey.FELIX_U_GOMEZ_3 -> Metrorrey.FELIX_U_GOMEZ;
-            case Metrorrey.GRAL_I_ZARAGOZA_2, Metrorrey.GRAL_I_ZARAGOZA_3 -> Metrorrey.GRAL_I_ZARAGOZA;
-            default -> id;
+            case Metrorrey.CUAUHTEMOC_1, Metrorrey.CUAUHTEMOC_2 ->
+                Metrorrey.CUAUHTEMOC;
+            case Metrorrey.FELIX_U_GOMEZ_1, Metrorrey.FELIX_U_GOMEZ_3 ->
+                Metrorrey.FELIX_U_GOMEZ;
+            case Metrorrey.GRAL_I_ZARAGOZA_2, Metrorrey.GRAL_I_ZARAGOZA_3 ->
+                Metrorrey.GRAL_I_ZARAGOZA;
+            default ->
+                id;
         };
-        for (Estacion e : ESTACIONES) if (e.id() == visible) return e;
+        for (Estacion e : ESTACIONES) {
+            if (e.id() == visible) {
+                return e;
+            }
+        }
         throw new IllegalArgumentException("Estación desconocida: " + id);
     }
 
     private static int lineaDe(int id) {
         return switch (id) {
-            case Metrorrey.CUAUHTEMOC_1, Metrorrey.FELIX_U_GOMEZ_1 -> 1;
-            case Metrorrey.CUAUHTEMOC_2, Metrorrey.GRAL_I_ZARAGOZA_2 -> 2;
-            case Metrorrey.FELIX_U_GOMEZ_3, Metrorrey.GRAL_I_ZARAGOZA_3 -> 3;
-            default -> buscar(id).lineas()[0];
+            case Metrorrey.CUAUHTEMOC_1, Metrorrey.FELIX_U_GOMEZ_1 ->
+                1;
+            case Metrorrey.CUAUHTEMOC_2, Metrorrey.GRAL_I_ZARAGOZA_2 ->
+                2;
+            case Metrorrey.FELIX_U_GOMEZ_3, Metrorrey.GRAL_I_ZARAGOZA_3 ->
+                3;
+            default ->
+                buscar(id).lineas()[0];
         };
     }
 
@@ -372,8 +428,11 @@ public class MetrorreyGUI extends JFrame {
         JOptionPane.showMessageDialog(this, mensaje, "Metrorrey", JOptionPane.WARNING_MESSAGE);
     }
 
-    /** Recuadro redondeado con el plano y la ruta dibujada encima. */
+    /**
+     * Recuadro redondeado con el plano y la ruta dibujada encima.
+     */
     private static class PanelMapa extends JPanel {
+
         // Zona del plano que se muestra (referida a un ancho de 2400 px)
         private static final Rectangle ZONA = new Rectangle(645, 250, 1465, 1220);
         private static final Color FONDO = new Color(0xEBE7DD);
@@ -444,10 +503,14 @@ public class MetrorreyGUI extends JFrame {
         }
 
         private void dibujarRuta(Graphics2D g) {
-            if (ruta.isEmpty()) return;
+            if (ruta.isEmpty()) {
+                return;
+            }
             Path2D trazo = new Path2D.Double();
             trazo.moveTo(ruta.get(0).x, ruta.get(0).y);
-            for (Point p : ruta) trazo.lineTo(p.x, p.y);
+            for (Point p : ruta) {
+                trazo.lineTo(p.x, p.y);
+            }
 
             g.setStroke(new BasicStroke(26, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g.setColor(Color.WHITE);
@@ -476,8 +539,11 @@ public class MetrorreyGUI extends JFrame {
         }
     }
 
-    /** Campo de texto que muestra una pista mientras está vacío. */
+    /**
+     * Campo de texto que muestra una pista mientras está vacío.
+     */
     private static class CampoConPista extends JTextField {
+
         private final String pista;
 
         CampoConPista(String pista) {
@@ -501,6 +567,7 @@ public class MetrorreyGUI extends JFrame {
     }
 
     private static class BotonRedondeado extends JButton {
+
         BotonRedondeado(String texto) {
             super(texto);
             setContentAreaFilled(false);
@@ -525,10 +592,15 @@ public class MetrorreyGUI extends JFrame {
         }
     }
 
-    /** Círculo del color de la línea; sin color dibuja un hueco (transbordo). */
+    /**
+     * Círculo del color de la línea; sin color dibuja un hueco (transbordo).
+     */
     private record Punto(Color color) implements Icon {
+
         public void paintIcon(Component c, Graphics g, int x, int y) {
-            if (color == null) return;
+            if (color == null) {
+                return;
+            }
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g2.setColor(color);
@@ -536,9 +608,13 @@ public class MetrorreyGUI extends JFrame {
             g2.dispose();
         }
 
-        public int getIconWidth() { return 12; }
+        public int getIconWidth() {
+            return 12;
+        }
 
-        public int getIconHeight() { return 12; }
+        public int getIconHeight() {
+            return 12;
+        }
     }
 
     public static void main(String[] args) {
