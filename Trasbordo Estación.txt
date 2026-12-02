@@ -1,7 +1,0 @@
-Trasbordo Estación Cuahtemoc: 1 min de ir a línea 1 a línea 2 y viceversa caminando + (estimación) 6 min esperando al siguiente
-
-Trasbordo Estación Gral.I.Zaragoza: 0 min de ir de línea 2 a línea 3 caminando + (estimación) 8 min esperando al siguiente 
-
-Trasbordo Estación Félix U.Gomez: 0 min de ir de línea 1 a línea 3 caminando + (estimación) 7 min esperando al siguiente
-
-Fuentes: Google Maps
