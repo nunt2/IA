@@ -310,6 +310,7 @@ public class MetrorreyGUI extends JFrame {
             return;
         }
 
+        
         boolean lluvia = checkLluvia.isSelected();
         int versionPedida = version;
         botonCalcular.setEnabled(false);
