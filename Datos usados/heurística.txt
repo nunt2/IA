@@ -1,3 +1,0 @@
-h(x) = 100 * tiempo_viaje(Si llueve tambien * 1,5) + 100 * tiempo_espera(si trasbordo) y según la línea).
-
-hora() = según línea y hora tiempo_espera.
