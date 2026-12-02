@@ -17,16 +17,8 @@ import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.List;
 
-/**
- * Interfaz gráfica para Metrorrey. El cálculo de la ruta lo hace
- * Metrorrey.A_estrella().
- */
 public class MetrorreyGUI extends JFrame {
 
-    /**
-     * Estación que se puede elegir. x, y = posición en el plano (referido a un
-     * ancho de 2400 px).
-     */
     private record Estacion(String nombre, int id, int x, int y, int... lineas) {
         boolean esDeLinea(int linea) {
             for (int l : lineas)
@@ -41,7 +33,7 @@ public class MetrorreyGUI extends JFrame {
         }
     }
 
-    /** Fila de la lista de la ruta. color == null indica un transbordo. */
+    // Fila de la lista de la ruta. color == null indica un transbordo. 
     private record Paso(String texto, Color color) {
     }
 
@@ -107,9 +99,8 @@ public class MetrorreyGUI extends JFrame {
     private final JLabel etiquetaLlegada = new JLabel();
     private final BotonRedondeado botonCalcular = new BotonRedondeado("Calcular");
 
-    /**
-     * Cambia cada vez que se modifica un dato, para descartar cálculos antiguos.
-     */
+    // Cambia cada vez que se modifica un dato, para descartar cálculos antiguos.
+
     private int version = 0;
 
     public MetrorreyGUI() {
@@ -211,7 +202,7 @@ public class MetrorreyGUI extends JFrame {
         lista.setSelectionModel(new DefaultListSelectionModel() {
             @Override
             public void setSelectionInterval(int a, int b) {
-                /* la lista es solo de lectura */ }
+            }
         });
         lista.setCellRenderer(new DefaultListCellRenderer() {
             @Override
@@ -256,10 +247,10 @@ public class MetrorreyGUI extends JFrame {
         return panel;
     }
 
-    /**
-     * El desplegable "Línea" filtra las listas de inicio y final, sin borrar lo ya
-     * elegido.
-     */
+    
+    // El desplegable "Línea" filtra las listas de inicio y final, sin borrar lo ya
+    // elegido
+     
     private void filtrarEstaciones() {
         int linea = comboLinea.getSelectedIndex();
         filtrar(comboInicio, linea);
@@ -310,7 +301,7 @@ public class MetrorreyGUI extends JFrame {
             return;
         }
 
-        
+
         boolean lluvia = checkLluvia.isSelected();
         int versionPedida = version;
         botonCalcular.setEnabled(false);
@@ -377,10 +368,8 @@ public class MetrorreyGUI extends JFrame {
         return new Paso(e.nombre() + "  (L" + linea + ")", COLOR_LINEA[linea]);
     }
 
-    /**
-     * Traduce los andenes internos (11/38, 13/40, 30/39) a la estación que ve el
-     * usuario.
-     */
+    
+     //Traduce los andenes internos (11/38, 13/40, 30/39) a la estación que ve el usuario
     private static Estacion buscar(int id) {
         int visible = switch (id) {
             case Metrorrey.CUAUHTEMOC_1, Metrorrey.CUAUHTEMOC_2 -> Metrorrey.CUAUHTEMOC;
@@ -407,7 +396,7 @@ public class MetrorreyGUI extends JFrame {
         JOptionPane.showMessageDialog(this, mensaje, "Metrorrey", JOptionPane.WARNING_MESSAGE);
     }
 
-    /** Recuadro redondeado con el plano y la ruta dibujada encima. */
+    // Recuadro redondeado con el plano y la ruta dibujada encima
     private static class PanelMapa extends JPanel {
         // Zona del plano que se muestra (referida a un ancho de 2400 px)
         private static final Rectangle ZONA = new Rectangle(645, 250, 1465, 1220);
@@ -514,7 +503,7 @@ public class MetrorreyGUI extends JFrame {
         }
     }
 
-    /** Campo de texto que muestra una pista mientras está vacío. */
+    // Campo de texto que muestra una pista mientras está vacío
     private static class CampoConPista extends JTextField {
         private final String pista;
 
@@ -563,7 +552,7 @@ public class MetrorreyGUI extends JFrame {
         }
     }
 
-    /** Círculo del color de la línea; sin color dibuja un hueco (transbordo). */
+    // Círculo del color de la línea; sin color dibuja un hueco (transbordo)
     private record Punto(Color color) implements Icon {
         public void paintIcon(Component c, Graphics g, int x, int y) {
             if (color == null)
